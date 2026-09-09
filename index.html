@@ -3051,11 +3051,18 @@ Everything saves automatically, right in this file — nothing leaves your brows
   let pendingCloudDeletes = []; // draft ids deleted locally, to remove from the cloud on next push
   let cloudPushTimer = null;
 
+  // Folders/preferences used to live at users/{uid}/meta/settings, a separate
+  // Firestore path from drafts (users/{uid}/drafts/{id}). If an account's cloud
+  // permissions only covered the drafts path, folders would silently fail to
+  // sync while drafts kept working fine -- exactly this symptom. Storing settings
+  // as a specially-named document *inside* the same drafts collection means it
+  // always uses the exact same permissions that are already proven to work.
+  const CLOUD_SETTINGS_DOC_ID = '__manuscript_settings__';
   function cloudDraftsCollection(){
     if(!firestoreDb || !account.uid) return null;
     return firestoreDb.collection('users').doc(account.uid).collection('drafts');
   }
-  function cloudSettingsDoc(){
+  function cloudSettingsDocLegacy(){
     if(!firestoreDb || !account.uid) return null;
     return firestoreDb.collection('users').doc(account.uid).collection('meta').doc('settings');
   }
@@ -3126,6 +3133,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     }
     let added = 0, updatedCount = 0;
     snapshot.forEach(doc=>{
+      if(doc.id === CLOUD_SETTINGS_DOC_ID) return; // folders/preferences doc, not a draft
       const cd = doc.data();
       const existing = drafts.find(x=>x.id===cd.id);
       if(!existing){
@@ -3147,13 +3155,13 @@ Everything saves automatically, right in this file — nothing leaves your brows
   }
 
   async function pushSettingsToCloud(){
-    const doc = cloudSettingsDoc();
-    if(!doc) return;
+    const col = cloudDraftsCollection();
+    if(!col) return;
     try{
-      await doc.set({ correctionExceptions, collections });
+      await col.doc(CLOUD_SETTINGS_DOC_ID).set(sanitizeForCloud({ correctionExceptions, collections }));
       clearCloudSyncWarning();
     }catch(e){
-      console.error('Could not save preferences to your account:', e);
+      console.error('Could not save preferences (folders, auto-correct exceptions) to your account:', e);
       showCloudSyncWarning(describeCloudError(e));
     }
   }
@@ -3163,10 +3171,21 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // merged result back up. The color theme is handled separately (site-wide, not
   // per-account) -- see loadSiteThemeFromCloud / pushSiteThemeToCloud below.
   async function mergeCloudSettings(){
-    const doc = cloudSettingsDoc();
-    if(!doc) return;
+    const col = cloudDraftsCollection();
+    if(!col) return;
     try{
-      const snap = await doc.get();
+      let snap = await col.doc(CLOUD_SETTINGS_DOC_ID).get();
+      if(!snap.exists){
+        // Nothing at the new location yet -- check the old meta/settings path in
+        // case this account has folders saved there from before this fix.
+        const legacyDoc = cloudSettingsDocLegacy();
+        if(legacyDoc){
+          try{
+            const legacySnap = await legacyDoc.get();
+            if(legacySnap.exists) snap = legacySnap;
+          }catch(e){ /* legacy path may not be permitted -- ignore and continue with nothing */ }
+        }
+      }
       if(snap.exists){
         const cloud = snap.data();
         if(Array.isArray(cloud.correctionExceptions)){
@@ -3836,6 +3855,11 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
     menuScreen.classList.add('fading');
 
+    activeId = id;
+    screen = 'editor';
+    safeLS.setItem(ACTIVE_KEY, activeId);
+    renderAll();
+
     requestAnimationFrame(()=>{
       fly.style.transition = 'left .38s cubic-bezier(.4,0,.2,1), top .38s cubic-bezier(.4,0,.2,1), width .38s cubic-bezier(.4,0,.2,1), height .38s cubic-bezier(.4,0,.2,1), opacity .38s ease, border-radius .38s ease';
       fly.style.left = '0px';
@@ -3846,12 +3870,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       fly.style.opacity = '0.4';
     });
 
-    activeId = id;
-    screen = 'editor';
-    safeLS.setItem(ACTIVE_KEY, activeId);
-
     setTimeout(()=>{
-      renderAll();
       menuScreen.classList.remove('fading');
       fly.remove();
     }, 380);
@@ -4637,6 +4656,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
     }
 
     // ---- Apple Music compact top bar (sticky "lyrics tab" header) ----
+    // Elements are optional -- the dedicated Apple top bar/transport markup was
+    // removed in favor of the shared read-header, but these guards keep this
+    // function safe if that markup ever comes back.
     const topbar = document.getElementById('apple-topbar');
     const topbarCover = document.getElementById('apple-topbar-cover');
     const topbarTitle = document.getElementById('apple-topbar-title');
@@ -4650,22 +4672,27 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const transport = document.getElementById('apple-transport');
     const transportControls = document.getElementById('apple-transport-controls');
     const transportNote = document.getElementById('apple-transport-note');
-    if(hasSyncData && hasAudioLoaded){
-      transport.classList.add('has-track');
-      transportControls.style.display = '';
-      transportNote.style.display = 'none';
-      // Playing (or scrubbing) this draft's audio while its lyrics are open always
-      // drives the karaoke highlight — the transport bar IS the sync-playback control.
-      syncPlaybackDraftId = d.id;
-      refreshAppleTransportUI();
-    } else if(hasSyncData && !hasAudioLoaded){
-      transport.classList.add('has-track');
-      transportControls.style.display = 'none';
-      transportNote.style.display = '';
-      transportNote.textContent = 'This draft has synced timestamps — its saved audio should load automatically in a moment. If it doesn\'t, upload the song again in Write mode.';
-    } else {
-      transport.classList.remove('has-track');
+    if(transport){
+      if(hasSyncData && hasAudioLoaded){
+        transport.classList.add('has-track');
+        if(transportControls) transportControls.style.display = '';
+        if(transportNote) transportNote.style.display = 'none';
+        // Playing (or scrubbing) this draft's audio while its lyrics are open always
+        // drives the karaoke highlight — the transport bar IS the sync-playback control.
+        syncPlaybackDraftId = d.id;
+        refreshAppleTransportUI();
+      } else if(hasSyncData && !hasAudioLoaded){
+        transport.classList.add('has-track');
+        if(transportControls) transportControls.style.display = 'none';
+        if(transportNote){
+          transportNote.style.display = '';
+          transportNote.textContent = 'This draft has synced timestamps — its saved audio should load automatically in a moment. If it doesn\'t, upload the song again in Write mode.';
+        }
+      } else {
+        transport.classList.remove('has-track');
+      }
     }
+    if(hasSyncData && hasAudioLoaded) syncPlaybackDraftId = d.id;
 
     if(!lyrics.trim()){
       inner.innerHTML =
