@@ -1202,6 +1202,17 @@
     transition: all .15s ease;
   }
   .collection-action-btn:hover{ border-color: var(--gold-dim); color: var(--gold); }
+  .collection-action-btn.folder-open{ color: var(--teal); border-color: var(--teal); }
+  .folder-toolbar{ display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+  .folder-back-btn{
+    background:none; border:1px solid var(--line); color:var(--ink-dim);
+    font-family:var(--mono); font-size:11px; padding:7px 10px;
+    border-radius:var(--radius); cursor:pointer;
+  }
+  .folder-back-btn:hover{ border-color:var(--gold-dim); color:var(--gold); }
+  .folder-toolbar-title{ font-family:var(--serif); font-size:22px; color:var(--ink); }
+  #note-grid.folder-view .collection-section{ margin-bottom:0; }
+  #note-grid.folder-view .collection-header{ display:none; }
   .collection-section .note-grid{
     display:grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -3610,6 +3621,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
         '<button class="collection-action-btn" data-col-toggle="' + col.id + '" title="' + (collapsed ? 'Expand folder' : 'Collapse folder') + '">' + (collapsed ? '▸' : '▾') + '</button>' +
         '<button class="collection-action-btn" data-col-up="' + col.id + '" title="Move section up">↑</button>' +
         '<button class="collection-action-btn" data-col-down="' + col.id + '" title="Move section down">↓</button>' +
+        '<button class="collection-action-btn folder-open" data-col-open="' + col.id + '" title="Open folder">↗</button>' +
         '<button class="collection-action-btn" data-col-rename="' + col.id + '" title="Rename">✎</button>' +
         '<button class="collection-action-btn" data-col-delete="' + col.id + '" title="Delete collection (tracks move back to Unsorted)">×</button>' +
       '</div>';
@@ -3644,9 +3656,18 @@ Everything saves automatically, right in this file — nothing leaves your brows
       : 'Pick a note to keep writing, or start something new. Group tracks into a collection below if you like — totally optional.';
     if(newColBtn) newColBtn.style.display = showingScrapped ? 'none' : '';
 
-    grid.classList.remove('grouped');
+    grid.classList.remove('grouped', 'folder-view');
+    const openCollection = openCollectionId ? collections.find(c=>c.id===openCollectionId) : null;
+    if(openCollectionId && !openCollection) openCollectionId = null;
 
-    if(showingScrapped){
+    if(openCollection){
+      grid.classList.add('folder-view');
+      const folderDrafts = sortDraftsForSection(activeDrafts.filter(d=>d.collectionId===openCollection.id));
+      grid.innerHTML = '<div class="folder-toolbar">' +
+        '<button class="folder-back-btn" id="folder-back-btn">← All folders</button>' +
+        '<div class="folder-toolbar-title">' + escapeHtml(openCollection.name) + '</div>' +
+      '</div>' + renderCollectionSectionHtml(openCollection, folderDrafts);
+    } else if(showingScrapped){
       const sorted = sortDraftsForSection(scrappedDrafts);
       grid.innerHTML = sorted.length
         ? sorted.map(d => renderNoteCardHtml(d, false)).join('')
@@ -3710,6 +3731,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
     grid.querySelectorAll('[data-col-toggle]').forEach(el=>{
       el.addEventListener('click', (e)=>{ e.stopPropagation(); toggleCollectionCollapsed(el.dataset.colToggle); });
     });
+    grid.querySelectorAll('[data-col-open]').forEach(el=>{
+      el.addEventListener('click', (e)=>{ e.stopPropagation(); openCollectionId = el.dataset.colOpen; renderMenu(); });
+    });
     grid.querySelectorAll('[data-col-down]').forEach(el=>{
       el.addEventListener('click', (e)=>{ e.stopPropagation(); moveCollection(el.dataset.colDown, 1); });
     });
@@ -3739,7 +3763,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
       }
     }
 
-    if(!showingScrapped) wireDragAndDrop(grid);
+    if(!showingScrapped && !openCollection) wireDragAndDrop(grid);
+    const folderBackBtn = document.getElementById('folder-back-btn');
+    if(folderBackBtn) folderBackBtn.addEventListener('click', ()=>{ openCollectionId = null; renderMenu(); });
   }
 
   // Sets (or toggles, when `scrapped` is left undefined) a draft's scrapped state.
@@ -4107,6 +4133,13 @@ Everything saves automatically, right in this file — nothing leaves your brows
       updateSyncHighlight();
       stopAppleSmoothLoop();
     });
+    el.addEventListener('ended', ()=>{
+      if(syncHold){
+        const d = getActive();
+        if(d) endSyncHold(d);
+      }
+      stopAppleSmoothLoop();
+    });
   }
 
 
@@ -4330,11 +4363,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
     const tapBtn = document.getElementById('sync-tap-btn');
     if(tapBtn){
-      tapBtn.addEventListener('mousedown', ()=> beginSyncHold(d));
-      tapBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); beginSyncHold(d); }, {passive:false});
-      tapBtn.addEventListener('mouseup', ()=> endSyncHold(d));
-      tapBtn.addEventListener('mouseleave', ()=>{ if(syncHold) endSyncHold(d); });
-      tapBtn.addEventListener('touchend', (e)=>{ e.preventDefault(); endSyncHold(d); });
+      tapBtn.addEventListener('pointerdown', (e)=>{ e.preventDefault(); tapBtn.setPointerCapture(e.pointerId); beginSyncHold(d); });
+      tapBtn.addEventListener('pointerup', (e)=>{ e.preventDefault(); endSyncHold(d); });
+      tapBtn.addEventListener('pointercancel', ()=>{ if(syncHold) endSyncHold(d); });
     }
 
     document.getElementById('sync-wordmode-btn').addEventListener('click', ()=>{
@@ -4371,6 +4402,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // the instant Space (or the dock button) goes down.
   function beginSyncHold(d){
     if(syncHold || !sessionAudio.el) return;
+    if(sessionAudio.el.paused) sessionAudio.el.play().catch(()=>{});
     if(wordSyncMode){
       if(wordSyncCursorKey === null) return;
       syncHold = { kind:'word', key: wordSyncCursorKey, startTime: sessionAudio.el.currentTime };
@@ -4524,6 +4556,12 @@ Everything saves automatically, right in this file — nothing leaves your brows
   document.addEventListener('keyup', (e)=>{
     if(mode !== 'sync' || screen !== 'editor') return;
     if(e.code === 'Space' || e.key === ' '){
+      const d = getActive();
+      if(d) endSyncHold(d);
+    }
+  });
+  window.addEventListener('blur', ()=>{
+    if(syncHold){
       const d = getActive();
       if(d) endSyncHold(d);
     }
@@ -5269,6 +5307,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
   }
 
   let collapsedCollectionIds = new Set();
+  let openCollectionId = null;
   try{
     const savedCollapsed = JSON.parse(safeLS.getItem(COLLECTION_COLLAPSED_KEY) || '[]');
     if(Array.isArray(savedCollapsed)) collapsedCollectionIds = new Set(savedCollapsed);
