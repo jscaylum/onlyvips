@@ -1963,7 +1963,12 @@
   .account-signed-out{
     display:flex; flex-direction:column; gap:8px;
   }
+  .account-provider-row{
+    display:flex;
+    gap:8px;
+  }
   .account-btn{
+    flex:1;
     display:flex; align-items:center; justify-content:center; gap:8px;
     background: var(--bg-card);
     border: 1px solid var(--line);
@@ -1978,6 +1983,8 @@
   }
   .account-btn:hover{ border-color: var(--gold-dim); }
   .account-btn svg{ width:16px; height:16px; flex-shrink:0; }
+  .account-btn.apple-btn{ color:var(--ink); }
+  .account-btn.apple-btn:hover{ border-color:var(--ink-faint); }
   .account-note{
     font-family: var(--mono);
     font-size: 10px;
@@ -2574,7 +2581,6 @@
       <button id="back-to-menu">← Menu</button>
       <button class="topbar-btn" id="scrap-toggle-btn" title="Set aside without deleting — kept out of the main list, but never lost">🗑 Scrap</button>
       <button class="topbar-btn" id="desc-toggle-btn" title="Add a short description for this song">📝 Description</button>
-      <button class="topbar-btn" id="export-lyrics-btn" title="Export lyrics as text, formatted for Genius or for distribution">⬇ Export lyrics</button>
       <div class="cover-thumb" id="cover-thumb" title="Add a cover image">
         <span id="cover-placeholder">+</span>
         <img id="cover-img" style="display:none;" alt="">
@@ -3011,6 +3017,15 @@ Everything saves automatically, right in this file — nothing leaves your brows
       alert('Sign-in failed: ' + (err && err.message ? err.message : 'unknown error'));
     });
   }
+  function appleSignIn(){
+    if(!firebaseAuth) return;
+    const provider = new firebase.auth.OAuthProvider('apple.com');
+    provider.addScope('email');
+    provider.addScope('name');
+    firebaseAuth.signInWithPopup(provider).catch(err=>{
+      alert('Sign-in failed: ' + (err && err.message ? err.message : 'unknown error'));
+    });
+  }
   function googleSignOut(){
     if(!firebaseAuth) return;
     firebaseAuth.signOut();
@@ -3387,12 +3402,19 @@ Everything saves automatically, right in this file — nothing leaves your brows
     if(!account.signedIn){
       box.innerHTML =
         '<div class="account-signed-out">' +
-          '<button class="account-btn" id="google-signin-btn">' +
-            '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.6 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 2.9l6-6C34.5 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.6 18.9 13 24 13c3 0 5.8 1.1 7.9 2.9l6-6C34.5 5.1 29.5 3 24 3 16.3 3 9.6 7.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 45c5.3 0 10.2-2 13.8-5.4l-6.4-5.4C29.3 35.9 26.8 37 24 37c-5.3 0-9.8-3.4-11.4-8.1l-6.5 5C9.4 40.6 16.1 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 3-3.1 5.4-5.9 6.9l6.4 5.4C39.6 37.6 45 31.3 45 24c0-1.2-.1-2.4-.4-3.5z"/></svg>' +
-            'Sign in with Google' +
-          '</button>' +
+          '<div class="account-provider-row">' +
+            '<button class="account-btn" id="google-signin-btn">' +
+              '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.6 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 2.9l6-6C34.5 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.6 18.9 13 24 13c3 0 5.8 1.1 7.9 2.9l6-6C34.5 5.1 29.5 3 24 3 16.3 3 9.6 7.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 45c5.3 0 10.2-2 13.8-5.4l-6.4-5.4C29.3 35.9 26.8 37 24 37c-5.3 0-9.8-3.4-11.4-8.1l-6.5 5C9.4 40.6 16.1 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 3-3.1 5.4-5.9 6.9l6.4 5.4C39.6 37.6 45 31.3 45 24c0-1.2-.1-2.4-.4-3.5z"/></svg>' +
+              'Google' +
+            '</button>' +
+            '<button class="account-btn apple-btn" id="apple-signin-btn">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.09.8 1.2-.24 2.35-.93 3.63-.84 1.54.12 2.7.73 3.46 1.86-3.18 1.9-2.43 6.07.49 7.24-.58 1.52-1.33 3.04-2.67 3.91ZM12.03 7.25C11.88 4.99 13.71 3.13 15.82 3c.29 2.6-2.35 4.54-3.79 4.25Z"/></svg>' +
+              'Apple' +
+            '</button>' +
+          '</div>' +
         '</div>';
       document.getElementById('google-signin-btn').addEventListener('click', googleSignIn);
+      document.getElementById('apple-signin-btn').addEventListener('click', appleSignIn);
     } else {
       const owner = isOwner();
       box.innerHTML =
@@ -4590,23 +4612,21 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const transport = document.getElementById('apple-transport');
     const transportControls = document.getElementById('apple-transport-controls');
     const transportNote = document.getElementById('apple-transport-note');
-    if(transport && transportControls && transportNote){
-      if(hasSyncData && hasAudioLoaded){
-        transport.classList.add('has-track');
-        transportControls.style.display = '';
-        transportNote.style.display = 'none';
-        // Playing (or scrubbing) this draft's audio while its lyrics are open always
-        // drives the karaoke highlight — the transport bar IS the sync-playback control.
-        syncPlaybackDraftId = d.id;
-        refreshAppleTransportUI();
-      } else if(hasSyncData && !hasAudioLoaded){
-        transport.classList.add('has-track');
-        transportControls.style.display = 'none';
-        transportNote.style.display = '';
-        transportNote.textContent = 'This draft has synced timestamps — its saved audio should load automatically in a moment. If it doesn\'t, upload the song again in Write mode.';
-      } else {
-        transport.classList.remove('has-track');
-      }
+    if(hasSyncData && hasAudioLoaded){
+      transport.classList.add('has-track');
+      transportControls.style.display = '';
+      transportNote.style.display = 'none';
+      // Playing (or scrubbing) this draft's audio while its lyrics are open always
+      // drives the karaoke highlight — the transport bar IS the sync-playback control.
+      syncPlaybackDraftId = d.id;
+      refreshAppleTransportUI();
+    } else if(hasSyncData && !hasAudioLoaded){
+      transport.classList.add('has-track');
+      transportControls.style.display = 'none';
+      transportNote.style.display = '';
+      transportNote.textContent = 'This draft has synced timestamps — its saved audio should load automatically in a moment. If it doesn\'t, upload the song again in Write mode.';
+    } else {
+      transport.classList.remove('has-track');
     }
 
     if(!lyrics.trim()){
@@ -5160,9 +5180,6 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const d = getActive();
     if(!d) return;
     setDraftScrapped(d.id); // toggle
-  });
-  document.getElementById('export-lyrics-btn').addEventListener('click', (e)=>{
-    openExportMenu(e.currentTarget);
   });
   document.getElementById('scrapped-toggle-link').addEventListener('click', ()=>{
     showingScrapped = !showingScrapped;
@@ -6012,9 +6029,39 @@ Everything saves automatically, right in this file — nothing leaves your brows
   });
 
   // ---------- transfer to another device (send / receive) ----------
-  document.getElementById('export-btn').addEventListener('click', ()=>{
+  async function buildTransferAudio(){
+    const audio = [];
+    for(const draft of drafts){
+      let record = null;
+      if(sessionAudio.draftId === draft.id && sessionAudio.file){
+        record = { blob: sessionAudio.file, fileName: sessionAudio.fileName || sessionAudio.file.name || 'audio' };
+      }else{
+        record = await loadAudioBlob(draft.id);
+      }
+      if(!record || !record.blob) continue;
+      try{
+        audio.push({
+          draftId: draft.id,
+          fileName: record.fileName || 'audio',
+          data: await fileToBase64(record.blob)
+        });
+      }catch(e){
+        console.warn('Could not include audio for draft ' + draft.id + ':', e);
+      }
+    }
+    return audio;
+  }
+
+  document.getElementById('export-btn').addEventListener('click', async ()=>{
     flushPendingSave();
-    const blob = new Blob([JSON.stringify(drafts, null, 2)], {type:'application/json'});
+    const transfer = {
+      kind: 'manuscript-transfer',
+      version: 2,
+      drafts,
+      audio: await buildTransferAudio(),
+      exportedAt: Date.now()
+    };
+    const blob = new Blob([JSON.stringify(transfer, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -6032,8 +6079,10 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const reader = new FileReader();
     reader.onload = () => {
       try{
-        const imported = JSON.parse(reader.result);
-        if(!Array.isArray(imported)) throw new Error('bad format');
+        const payload = JSON.parse(reader.result);
+        const imported = Array.isArray(payload) ? payload : payload && Array.isArray(payload.drafts) ? payload.drafts : null;
+        if(!imported) throw new Error('bad format');
+        const importedAudio = Array.isArray(payload) ? [] : (Array.isArray(payload.audio) ? payload.audio : []);
 
         let added = 0, updated = 0;
         imported.forEach(inc=>{
@@ -6048,8 +6097,20 @@ Everything saves automatically, right in this file — nothing leaves your brows
           }
         });
         persist();
-        renderAll();
-        alert('Received ' + added + ' new draft(s) and updated ' + updated + '. Older/unchanged drafts already on this device were left alone.');
+        Promise.all(importedAudio.map(async entry=>{
+          if(!entry || !entry.draftId || !entry.data || !drafts.some(d=>d.id===entry.draftId)) return;
+          try{
+            const response = await fetch(entry.data);
+            const blob = await response.blob();
+            const audioFile = new File([blob], entry.fileName || 'audio', {type: blob.type});
+            await saveAudioBlob(entry.draftId, audioFile, audioFile.name);
+          }catch(err){
+            console.warn('Could not restore audio for draft ' + entry.draftId + ':', err);
+          }
+        })).then(()=>{
+          renderAll();
+          alert('Received ' + added + ' new draft(s), updated ' + updated + ', and restored ' + importedAudio.length + ' audio file(s). Older/unchanged drafts already on this device were left alone.');
+        });
       }catch(err){
         alert('Could not read that file — make sure it\'s a Manuscript transfer file.');
       }
@@ -6105,98 +6166,6 @@ Everything saves automatically, right in this file — nothing leaves your brows
     a.click();
     URL.revokeObjectURL(url);
   }
-
-  // ---------- lyrics text export (Genius-formatted vs. clean distribution copy) ----------
-  function safeFileName(title){
-    return (title || 'untitled').replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'untitled';
-  }
-
-  function downloadTextFile(filename, text){
-    const blob = new Blob([text], {type:'text/plain'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  // Genius' lyric box uses the [Verse]/[Chorus]-style section tags directly, which is
-  // exactly how drafts are already written here — so this is just the lyrics as typed,
-  // with any accidental triple-blank-lines tidied up.
-  function buildGeniusLyricsText(d){
-    return (d.lyrics || '').replace(/\n{3,}/g, '\n\n').trim();
-  }
-
-  // Distribution platforms (DistroKid, CD Baby, etc.) generally want plain lyrics with
-  // no section labels and no stanza gaps — just every lyric line, one after another.
-  function buildDistributionLyricsText(d){
-    const lines = (d.lyrics || '').split('\n');
-    const stripped = lines.filter(line => {
-      const trimmed = line.trim();
-      if(trimmed === '') return false; // no blank lines between stanzas
-      if(/^\[.+\]$/.test(trimmed)) return false; // no section headings
-      return true;
-    });
-    return stripped.join('\n').trim();
-  }
-
-  function exportLyricsGenius(d){
-    const text = buildGeniusLyricsText(d);
-    if(!text){ alert('Nothing written yet in this draft — there\'s nothing to export.'); return; }
-    downloadTextFile(safeFileName(d.title) + ' (Genius).txt', text);
-  }
-
-  function exportLyricsDistribution(d){
-    const text = buildDistributionLyricsText(d);
-    if(!text){ alert('Nothing written yet in this draft — there\'s nothing to export.'); return; }
-    downloadTextFile(safeFileName(d.title) + ' (Distribution).txt', text);
-  }
-
-  // Small floating menu, same look as the collection picker, offering the two export formats.
-  let closeExportMenuFn = null;
-  function closeExportMenu(){
-    if(closeExportMenuFn){ closeExportMenuFn(); closeExportMenuFn = null; }
-  }
-  function openExportMenu(anchorEl){
-    closeExportMenu();
-    closeCollectionPicker();
-    const d = getActive();
-    if(!d) return;
-
-    const menu = document.createElement('div');
-    menu.className = 'collection-picker-menu';
-    const rect = anchorEl.getBoundingClientRect();
-    menu.style.left = Math.min(rect.left, window.innerWidth - 260) + 'px';
-    menu.style.top = (rect.bottom + 6) + 'px';
-    menu.innerHTML =
-      '<button class="collection-picker-item" data-export="genius">🎵 Genius format — tags &amp; formatting</button>' +
-      '<button class="collection-picker-item" data-export="distribution">📤 Distribution format — continuous lines, no tags or gaps</button>';
-    document.body.appendChild(menu);
-
-    menu.querySelector('[data-export="genius"]').addEventListener('click', (e)=>{
-      e.stopPropagation();
-      exportLyricsGenius(d);
-      closeExportMenu();
-    });
-    menu.querySelector('[data-export="distribution"]').addEventListener('click', (e)=>{
-      e.stopPropagation();
-      exportLyricsDistribution(d);
-      closeExportMenu();
-    });
-
-    const onDocClick = (e)=>{
-      if(!menu.contains(e.target)) closeExportMenu();
-    };
-    setTimeout(()=> document.addEventListener('click', onDocClick), 0);
-    closeExportMenuFn = ()=>{
-      document.removeEventListener('click', onDocClick);
-      menu.remove();
-    };
-  }
-  document.addEventListener('keydown', (e)=>{
-    if(e.key === 'Escape') closeExportMenu();
-  });
 
   function importSongPackage(file){
     const reader = new FileReader();
