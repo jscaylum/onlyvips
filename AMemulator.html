@@ -986,7 +986,7 @@
     font-size: 26px; font-weight:700; line-height:1.38; letter-spacing:-0.22px;
     color: rgba(255,255,255,0.48);
     margin-bottom: 12px;
-    transition: color .28s ease, transform .28s ease, opacity .28s ease;
+    transition: color .28s ease, opacity .28s ease;
     position:relative;
     cursor: default;
     transform-origin: left center;
@@ -994,7 +994,7 @@
     isolation:isolate;
     opacity:0.28;
     filter:none;
-    transform: translateY(4px) scale(0.99);
+    transform:none;
     will-change: transform, filter, opacity;
   }
   .np-lyric-line.blank{ height:20px; }
@@ -1003,29 +1003,29 @@
   .np-lyric-line.was-sung{
     opacity:0.28;
     filter:none;
-    transform: translateY(-6px) scale(0.994);
+    transform:none;
   }
   .np-lyric-line.is-near{
     opacity:0.62;
     filter:none;
-    transform: translateY(2px) scale(0.996);
+    transform:none;
   }
   .np-lyric-line.is-near.was-sung{
-    transform: translateY(-2px) scale(0.997);
+    transform:none;
   }
   .np-lyric-line.is-mid{
     opacity:0.38;
     filter:none;
-    transform: translateY(5px) scale(0.992);
+    transform:none;
   }
   .np-lyric-line.is-mid.was-sung{
-    transform: translateY(-4px) scale(0.994);
+    transform:none;
   }
   .np-lyric-line.active-sync{
     color: rgba(255,255,255,0.96);
     opacity:1;
     filter:none;
-    transform: translateY(0) scale(1.01);
+    transform:none;
   }
   .np-line-copy{
     display:block;
@@ -2639,9 +2639,6 @@
     const panelRect = panel.getBoundingClientRect();
     const lineRect = activeEl.getBoundingClientRect();
     const lineCenter = lineRect.top + (lineRect.height / 2);
-    const topBound = panelRect.top + (panelRect.height * topPct);
-    const bottomBound = panelRect.top + (panelRect.height * bottomPct);
-    if(lineCenter >= topBound && lineCenter <= bottomBound) return;
     const targetCenter = panelRect.top + (panelRect.height * targetPct);
     const delta = lineCenter - targetCenter;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
