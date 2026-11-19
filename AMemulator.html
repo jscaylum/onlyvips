@@ -992,22 +992,22 @@
     transform-origin: left center;
     text-wrap: balance;
     isolation:isolate;
-    opacity:0.16;
-    filter: blur(3.6px);
-    transform: translateY(10px) scale(0.99);
+    opacity:0.28;
+    filter:none;
+    transform: translateY(4px) scale(0.99);
     will-change: transform, filter, opacity;
   }
   .np-lyric-line.blank{ height:20px; }
   .np-lyric-line.clickable{ cursor:pointer; }
-  .np-lyric-line.clickable:hover{ color: rgba(255,255,255,0.72); opacity:0.68; filter: blur(0.8px); }
+  .np-lyric-line.clickable:hover{ color: rgba(255,255,255,0.72); opacity:0.68; filter:none; }
   .np-lyric-line.was-sung{
     opacity:0.28;
-    filter: blur(1.2px);
+    filter:none;
     transform: translateY(-6px) scale(0.994);
   }
   .np-lyric-line.is-near{
     opacity:0.62;
-    filter: blur(0.8px);
+    filter:none;
     transform: translateY(2px) scale(0.996);
   }
   .np-lyric-line.is-near.was-sung{
@@ -1015,7 +1015,7 @@
   }
   .np-lyric-line.is-mid{
     opacity:0.38;
-    filter: blur(2px);
+    filter:none;
     transform: translateY(5px) scale(0.992);
   }
   .np-lyric-line.is-mid.was-sung{
@@ -1771,7 +1771,7 @@
     container.querySelectorAll('.np-lyric-line[data-idx]').forEach(el => {
       el.addEventListener('click', () => {
         if(!loaded) return;
-        const t = normTime(d.syncedTimes && d.syncedTimes[el.dataset.idx]);
+        const t = getSyncEntries(d).find(entry => entry.idx === el.dataset.idx)?.time;
         if(t) sessionAudio.el.currentTime = t.start;
       });
     });
@@ -2390,7 +2390,8 @@
     const banner = document.getElementById('load-audio-banner');
     if(!d){ content.innerHTML = ''; banner.classList.remove('show'); return; }
     const lyrics = d.lyrics || '';
-    const hasSyncData = d.syncedTimes && Object.keys(d.syncedTimes).length > 0;
+    const hasSyncData = (d.syncedTimes && Object.keys(d.syncedTimes).length > 0) ||
+      (d.syncedWords && Object.keys(d.syncedWords).length > 0);
     const loaded = sessionAudio.draftId === d.id;
 
     banner.classList.toggle('show', !loaded);
@@ -2406,7 +2407,7 @@
     content.querySelectorAll('.np-lyric-line[data-idx]').forEach(el => {
       el.addEventListener('click', () => {
         if(!loaded || !sessionAudio.el) return;
-        const t = normTime(d.syncedTimes && d.syncedTimes[el.dataset.idx]);
+        const t = getSyncEntries(d).find(entry => entry.idx === el.dataset.idx)?.time;
         if(t) sessionAudio.el.currentTime = t.start;
       });
     });

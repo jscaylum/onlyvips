@@ -4669,7 +4669,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
       backdrop.classList.remove('has-cover');
     }
 
-    const hasSyncData = d.syncedTimes && Object.keys(d.syncedTimes).length > 0;
+    const hasSyncData = (d.syncedTimes && Object.keys(d.syncedTimes).length > 0) ||
+      (d.syncedWords && Object.keys(d.syncedWords).length > 0);
     const hasAudioLoaded = sessionAudio.draftId === d.id;
 
     // Spotify theme still uses this inline button/note (its header stays visible);
@@ -4743,7 +4744,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       inner.querySelectorAll('.lyric-line[data-idx]').forEach(el=>{
         el.addEventListener('click', ()=>{
           const idx = el.dataset.idx;
-          const t = normTime(d.syncedTimes && d.syncedTimes[idx]);
+          const t = getSyncEntries(d).find(entry => entry.idx === String(idx))?.time;
           if(t && sessionAudio.el){
             sessionAudio.el.currentTime = t.start;
           }
@@ -4867,7 +4868,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
         // Apple Music-style progressive word highlight, word-by-word.
         document.querySelectorAll('#read-inner .lyric-line[data-idx="' + activeIdx + '"] .lyric-word').forEach(wEl=>{
           const key = wordKey(activeIdx, wEl.dataset.wordIdx);
-          const wt = d.syncedWords[key];
+          const wt = normTime(d.syncedWords[key]);
           wEl.classList.toggle('active-word', !!wt && t >= wt.start && t < wt.end);
           wEl.classList.toggle('sung-word', !!wt && t >= wt.end);
         });
