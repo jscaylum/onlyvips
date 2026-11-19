@@ -973,7 +973,7 @@
   #fullscreen-np.tab-queue #np-lyrics-panel{ display:none; }
   #fullscreen-np.tab-queue #np-queue-panel{ display:block; }
 
-  .np-lyric-section{ margin-bottom: 12px; margin-top: 28px; }
+  .np-lyric-section{ margin-bottom: 0; margin-top: 0; }
   .np-lyric-section:first-child{ margin-top: 0; }
   .np-section-tag{
     /* Apple Music's Lyrics tab doesn't print section labels — this is kept as an
@@ -986,7 +986,7 @@
     font-size: 26px; font-weight:700; line-height:1.38; letter-spacing:-0.22px;
     color: rgba(255,255,255,0.48);
     margin-bottom: 12px;
-    transition: color .35s ease, transform .35s ease, opacity .35s ease, filter .35s ease;
+    transition: color .28s ease, transform .28s ease, opacity .28s ease;
     position:relative;
     cursor: default;
     transform-origin: left center;
@@ -1042,7 +1042,7 @@
     color: #ffffff;
     pointer-events:none;
     opacity:0;
-    text-shadow: 0 0 22px rgba(255,255,255,0.15);
+    text-shadow:none;
     -webkit-mask-image: linear-gradient(90deg, #000 0, #000 var(--line-progress,0%), transparent calc(var(--line-progress,0%) + 7%));
     mask-image: linear-gradient(90deg, #000 0, #000 var(--line-progress,0%), transparent calc(var(--line-progress,0%) + 7%));
   }
@@ -1074,7 +1074,7 @@
   }
   .np-lyric-line.word-sync-active .np-line-fill .np-word.sung-word,
   .np-lyric-line.word-sync-active .np-line-fill .np-word.active-word{
-    text-shadow: 0 0 16px rgba(255,255,255,0.34);
+    text-shadow:none;
   }
   .np-lyrics-credit{
     margin-top: 28px;
@@ -1526,7 +1526,7 @@
         html += '<div class="np-lyric-section"><div class="np-section-tag">' + escapeHtml(tagMatch[1]) + '</div>';
         sectionOpen = true;
       } else if(trimmed === ''){
-        html += '<div class="np-lyric-line blank"></div>';
+        return;
       } else {
         if(!sectionOpen){ html += '<div class="np-lyric-section">'; sectionOpen = true; }
         const copyMarkup = buildLyricCopyMarkup(trimmed, 'base');
@@ -2696,10 +2696,10 @@
         : null;
       if(activeIdx !== syncPrevActiveIdx){
         lyricLines.forEach(resetLyricLineState);
+        if(activeEl) updateLyricDepthClasses(activeEl, lyricLines);
         if(activeEl) keepLyricInView(panel, activeEl, bounds[0], bounds[1], bounds[2]);
       }
-      if(activeEl) updateLyricDepthClasses(activeEl, lyricLines);
-      else lyricLines.forEach(lineEl => lineEl.classList.remove('active-sync', 'was-sung', 'is-near', 'is-mid'));
+      if(!activeEl) lyricLines.forEach(lineEl => lineEl.classList.remove('active-sync', 'was-sung', 'is-near', 'is-mid'));
 
       lyricLines.forEach(lineEl => {
         if(lineEl.dataset.idx !== String(activeIdx)){
