@@ -4227,8 +4227,36 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // the same way without a one-time migration pass.
   function normTime(t){
     if(t === undefined || t === null) return undefined;
-    if(typeof t === 'number') return { start: t, end: t };
-    return t;
+    if(typeof t === 'number') return Number.isFinite(t) ? { start: t, end: t } : undefined;
+    if(typeof t !== 'object') return undefined;
+    const start = Number(t.start);
+    if(!Number.isFinite(start)) return undefined;
+    const end = Number(t.end);
+    return { start, end: Number.isFinite(end) ? Math.max(start, end) : start };
+  }
+
+  function getSyncEntries(draft){
+    const entries = new Map();
+    Object.entries(draft.syncedTimes || {}).forEach(([idx, value]) => {
+      const time = normTime(value);
+      if(time) entries.set(String(idx), time);
+    });
+    Object.entries(draft.syncedWords || {}).forEach(([key, value]) => {
+      const separator = key.indexOf(':');
+      if(separator < 1) return;
+      const lineIdx = key.slice(0, separator);
+      const time = normTime(value);
+      if(!time) return;
+      const existing = entries.get(lineIdx);
+      if(!existing){
+        entries.set(lineIdx, { start: time.start, end: time.end });
+      } else if(!draft.syncedTimes || draft.syncedTimes[lineIdx] === undefined){
+        existing.start = Math.min(existing.start, time.start);
+        existing.end = Math.max(existing.end, time.end);
+      }
+    });
+    return Array.from(entries, ([idx, time]) => ({ idx, time }))
+      .sort((a,b) => a.time.start - b.time.start);
   }
 
   function firstUnsyncedLineIdx(d){
@@ -4810,11 +4838,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
   function updateSyncHighlight(){
     if(syncPlaybackDraftId !== activeId || mode !== 'read' || !sessionAudio.el) return;
     const d = getActive();
-    if(!d || !d.syncedTimes) return;
+    if(!d) return;
     const t = sessionAudio.el.currentTime;
-    const entries = Object.entries(d.syncedTimes)
-      .map(([idx,time])=>({idx, time: normTime(time)}))
-      .sort((a,b)=>a.time.start - b.time.start);
+    const entries = getSyncEntries(d);
     let activeIdx = null;
     entries.forEach(e=>{ if(e.time.start <= t) activeIdx = e.idx; });
 
