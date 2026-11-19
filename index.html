@@ -3057,7 +3057,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // sync while drafts kept working fine -- exactly this symptom. Storing settings
   // as a specially-named document *inside* the same drafts collection means it
   // always uses the exact same permissions that are already proven to work.
-  const CLOUD_SETTINGS_DOC_ID = '__manuscript_settings__';
+  const CLOUD_SETTINGS_DOC_ID = 'manuscript_settings_v1';
   function cloudDraftsCollection(){
     if(!firestoreDb || !account.uid) return null;
     return firestoreDb.collection('users').doc(account.uid).collection('drafts');
