@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Manuscript — Lyric Draft Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Anton&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -73,7 +73,7 @@
   ::selection{ background: var(--gold-dim); color: var(--ink); }
 
   /* ---------- APP SHELL ---------- */
-  #app{ display:flex; height:100vh; width:100vw; }
+  #app{ display:flex; height:100vh; height:100dvh; width:100vw; }
 
   /* ---------- SIDEBAR ---------- */
   #sidebar{
@@ -290,13 +290,15 @@
     resize:vertical;
     min-height:38px;
     max-height:160px;
-    background:none;
-    border:none;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:10px;
     outline:none;
     font-family: var(--sans);
     font-size: 13px;
     line-height:1.55;
     color: var(--ink-dim);
+    padding:9px 12px;
   }
   #description-input::placeholder{ color: var(--ink-faint); }
 
@@ -377,6 +379,11 @@
   }
   #lyrics-input{
     flex:1;
+    min-width:0;
+    width:100%;
+    display:block;
+    -webkit-appearance:none;
+    appearance:none;
     background-color: var(--paper);
     background-image:
       linear-gradient(to right, transparent 44px, var(--margin-red) 44px, var(--margin-red) 46px, transparent 46px),
@@ -403,6 +410,12 @@
     border-top: 1px solid var(--line);
     background: var(--bg-raised);
   }
+  .tag-spacer{ flex:1 1 24px; }
+  .writing-tool-group{ display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:7px; min-width:0; }
+  #exception-chips{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .writing-tool-group .fix-btn{ min-height:34px; }
+  #add-exception-btn{ border-color:var(--ink-faint); color:var(--ink-dim); }
+  #undo-fix-btn{ padding:6px 4px; }
   .tag-chip{
     font-family: var(--mono);
     font-size: 11px;
@@ -440,6 +453,9 @@
     color: var(--ink);
     margin-bottom:8px;
   }
+  .helper-head-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .helper-head-row .helper-head-title{ margin-bottom:0; }
+  .helper-close-btn{ display:none; background:none; border:1px solid var(--line); color:var(--ink-dim); border-radius:50%; width:30px; height:30px; font-size:17px; cursor:pointer; }
   .helper-search-row{ display:flex; gap:6px; }
   #helper-word-input{
     flex:1;
@@ -501,6 +517,10 @@
     align-content:flex-start;
   }
   .helper-word-chip{
+    appearance:none;
+    -webkit-appearance:none;
+    display:inline-flex;
+    align-items:center;
     font-family: var(--sans);
     font-size: 12.5px;
     color: var(--ink);
@@ -512,6 +532,7 @@
     transition: all .12s ease;
   }
   .helper-word-chip:hover{ border-color: var(--gold); color: var(--gold); background: rgba(244,238,224,0.06); }
+  .helper-word-chip:focus-visible{ outline-offset:2px; }
   .helper-empty, .helper-loading, .helper-error{
     color: var(--ink-faint);
     font-family: var(--sans);
@@ -1390,6 +1411,22 @@
   .collection-modal-cancel:hover{ color: var(--ink); }
   .collection-modal-save{ background: var(--gold); color: var(--bg-card); border-color: var(--gold); }
   .collection-modal-save:hover{ opacity:0.9; }
+
+  /* ---------- styled correction exception dialog ---------- */
+  #exception-modal{
+    position:fixed; inset:0; z-index:920; display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  #exception-modal.open{ display:flex; }
+  .exception-modal-backdrop{ position:absolute; inset:0; background:rgba(8,8,12,0.72); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+  .exception-modal-panel{ position:relative; z-index:1; width:100%; max-width:390px; padding:25px; border-radius:18px; background:linear-gradient(180deg,var(--bg-raised),var(--bg)); border:1px solid var(--line); box-shadow:0 24px 64px rgba(0,0,0,.55); }
+  .exception-modal-title{ font-family:var(--serif); font-size:21px; color:var(--ink); margin-bottom:6px; }
+  .exception-modal-copy{ font:12.5px/1.6 var(--sans); color:var(--ink-faint); margin-bottom:18px; }
+  #exception-word-input{ width:100%; padding:11px 13px; margin-bottom:8px; border:1px solid var(--line); border-radius:11px; background:var(--bg); color:var(--ink); font:14px var(--sans); outline:none; }
+  #exception-word-input:focus{ border-color:var(--gold-dim); box-shadow:0 0 0 3px rgba(244,238,224,.08); }
+  .exception-modal-hint{ color:var(--ink-faint); font:10.5px/1.5 var(--mono); margin-bottom:20px; }
+  .exception-modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
+  .exception-modal-actions button{ min-height:38px; padding:8px 16px; border-radius:20px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); font:600 12.5px var(--sans); cursor:pointer; }
+  #exception-save-btn{ background:var(--gold); border-color:var(--gold); color:var(--paper); }
 
   /* ---------- lyrics preview modal (Spotify/Apple Music style) ---------- */
   #preview-modal{
@@ -2395,21 +2432,76 @@
   ::-webkit-scrollbar-thumb{ background: var(--line); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover{ background: var(--ink-faint); }
 
+  @media (max-width: 980px){
+    #topbar{ height:auto; min-height:60px; padding:8px 16px; gap:9px; flex-wrap:wrap; }
+    .meta-inputs{ flex:1 1 190px; }
+    #save-indicator{ width:72px; }
+    .menu-header-row{ flex-wrap:wrap; }
+    .menu-header-row > div:last-child{ flex-wrap:wrap; }
+  }
   @media (max-width: 760px){
-    #sidebar{ position:fixed; z-index:10; left:-280px; transition: left .2s ease; box-shadow: 20px 0 40px rgba(0,0,0,0.4); }
+    #sidebar{ position:fixed; z-index:10; left:-280px; transition: left .2s ease; box-shadow: 20px 0 40px rgba(0,0,0,0.4); padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
     #sidebar.open{ left:0; }
     #menu-btn{ display:flex !important; }
+    #topbar{ height:auto; min-height:60px; padding:calc(8px + env(safe-area-inset-top)) 12px 8px; gap:8px; flex-wrap:wrap; }
+    #back-to-menu{ display:block; order:0; font-size:9px; padding:6px 8px; }
+    .meta-inputs{ order:2; flex:1 1 calc(100% - 74px); }
+    #title-input{ font-size:21px; }
+    #artist-input{ font-size:13px; }
+    .cover-thumb{ order:1; }
+    .mode-toggle{ order:3; flex:1 1 auto; justify-content:center; }
+    .mode-btn{ flex:1; padding:7px 9px; font-size:10px; }
+    #save-indicator{ order:4; width:auto; min-width:58px; }
+    #scrap-toggle-btn,#desc-toggle-btn{ order:5; padding:6px 9px; font-size:10px; }
+    #app,#main{ min-height:0; }
+    #canvas-wrap{ min-height:0; padding-left:14px; }
+    .spiral-holes{ width:14px; background-image:radial-gradient(circle 4px at 7px 20px,#0a0908 55%,transparent 58%); background-size:14px 40px; }
+    #edit-pane{ position:relative; min-height:100%; }
+    #lyrics-input{ padding:24px 18px; font-size:17px; line-height:30px; background-image:repeating-linear-gradient(to bottom,transparent,transparent 29px,var(--rule-line) 30px); }
     .read-title{ font-size: 30px; }
     .lyric-line{ font-size: 21px; }
-    #lyrics-input{ padding: 24px; font-size:14px; }
     #line-gutter{ display:none; }
-    .tag-hint{ padding: 12px 24px; }
+    .tag-hint{ padding:10px 14px; gap:7px; }
+    .tag-chip{ padding:5px 8px; font-size:10px; }
+    .tag-spacer{ display:none; }
+    .writing-tool-group{ flex:1 1 100%; justify-content:flex-start; }
+    #exception-chips{ flex:1 1 100%; }
+    .fix-btn{ font-size:10.5px; padding:7px 10px; }
+    #undo-fix-btn{ font-size:10px; }
+    #helper-panel,#helper-panel.open{ display:none; }
+    #helper-panel.open{ display:flex; position:absolute; z-index:12; inset:10px 10px 10px auto; width:min(360px,calc(100% - 20px)); min-width:0; height:auto; border:1px solid var(--line); border-radius:16px; box-shadow:0 20px 55px rgba(0,0,0,.55); }
+    .helper-close-btn{ display:block; }
+    .helper-tabs{ flex-wrap:wrap; }
+    .helper-tab{ flex:1 1 45%; font-size:10px; }
+    #helper-results{ min-height:120px; }
     .player-controls{ gap: 14px; }
     .player-btn{ width:36px; height:36px; }
     #play-btn{ width:58px; height:58px; }
     .preview-panel{ padding: 34px 24px; }
-    #helper-panel{ display:none !important; }
+    #menu-screen{ padding:28px 18px calc(56px + env(safe-area-inset-bottom)); }
+    .menu-header{ margin-bottom:26px; }
+    .menu-header-row{ flex-direction:column; gap:14px; }
+    .menu-header h1{ font-size:34px; }
+    .menu-header-row > div:last-child{ width:100%; flex-wrap:wrap; }
+    .menu-header-row .help-btn{ margin-top:0; padding:8px 12px; }
+    .audio-bar{ padding:10px 14px; gap:8px; flex-wrap:wrap; }
+    .audio-bar > span[style*="flex:1"]{ display:none; }
+    .audio-bar input[type="range"]{ min-width:100px; }
+    .sync-controls-bar{ padding:10px 12px; gap:7px; flex-wrap:wrap; }
+    .sync-controls-bar > span[style*="flex:1"]{ display:none; }
+    .sync-progress-label{ flex:1 1 100%; }
+    .sync-ctrl-btn{ padding:7px 9px; font-size:10.5px; }
+    .sync-teleprompter{ padding:28px 14px; }
+    .sync-tap-dock{ padding:12px 12px calc(12px + env(safe-area-inset-bottom)); flex-wrap:wrap; gap:8px; }
+    .sync-tap-btn{ padding:13px 26px; }
+    .sync-tap-hint{ text-align:center; width:100%; }
+    #description-bar{ padding:8px 14px; }
     .admin-panel{ padding: 26px 20px 28px; }
+  }
+  @media (max-width: 420px){
+    .writing-tool-group .fix-btn{ flex:1 1 auto; }
+    .note-grid{ grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:16px; }
+    .exception-modal-panel{ padding:21px; }
   }
   #menu-btn{
     display:none;
@@ -2444,6 +2536,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 </head>
 <body>
 
@@ -2524,6 +2617,21 @@
       <button class="collection-modal-save" id="collection-modal-save-btn">Save</button>
     </div>
   </div>
+</div>
+
+<div id="exception-modal" aria-hidden="true">
+  <div class="exception-modal-backdrop" id="exception-modal-backdrop"></div>
+  <section class="exception-modal-panel" role="dialog" aria-modal="true" aria-labelledby="exception-modal-title">
+    <div class="exception-modal-title" id="exception-modal-title">Protect a word</div>
+    <p class="exception-modal-copy">Keep names, slang, and special spellings safe when you use Fix formatting.</p>
+    <label class="collection-modal-label" for="exception-word-input">Words</label>
+    <input type="text" id="exception-word-input" placeholder="e.g. Aaliyah, Beyoncé" autocomplete="off" spellcheck="false">
+    <div class="exception-modal-hint">Separate multiple words with commas.</div>
+    <div class="exception-modal-actions">
+      <button type="button" id="exception-cancel-btn">Cancel</button>
+      <button type="button" id="exception-save-btn">Add words</button>
+    </div>
+  </section>
 </div>
 
 <div id="admin-modal">
@@ -2620,7 +2728,7 @@
       <div class="spiral-holes"></div>
       <div id="edit-pane">
         <div id="line-gutter">1</div>
-        <textarea id="lyrics-input" spellcheck="false" placeholder="[Verse 1]
+        <textarea id="lyrics-input" spellcheck="false" aria-label="Lyrics" placeholder="[Verse 1]
 Start writing here…
 
 [Chorus]
@@ -2628,10 +2736,10 @@ Type a tag in brackets to mark a section
 Blank lines separate lines to breathe
 
 [Bridge]
-Everything saves automatically, right in this file — nothing leaves your browser."></textarea>
+Everything saves on this device. Sign in to sync your songs, folders, lyrics, and audio with your account."></textarea>
         <div id="helper-panel">
           <div class="helper-head">
-            <div class="helper-head-title">Word helper</div>
+            <div class="helper-head-row"><div class="helper-head-title">Word helper</div><button class="helper-close-btn" id="helper-close-btn" type="button" title="Close word helper" aria-label="Close word helper">×</button></div>
             <div class="helper-search-row">
               <input type="text" id="helper-word-input" placeholder="Type a word…" spellcheck="false">
               <button class="helper-go-btn" id="helper-go-btn">Go</button>
@@ -2644,7 +2752,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
             <button class="helper-tab" data-tab="near" type="button">Near rhymes</button>
             <button class="helper-tab" data-tab="synonym" type="button">Synonyms</button>
           </div>
-          <div id="helper-results"><div class="helper-empty">Look up a word or short phrase to see rhymes, phrase-rhymes, near-rhymes, and synonyms here.</div></div>
+          <div id="helper-results" aria-live="polite"><div class="helper-empty">Look up a word or short phrase to see rhymes, phrase-rhymes, near-rhymes, and synonyms here.</div></div>
           <div class="helper-foot">
             <div class="helper-syllable-row">
               <span class="helper-syllable-label">Show syllable counts</span>
@@ -2673,9 +2781,11 @@ Everything saves automatically, right in this file — nothing leaves your brows
         <div class="menu-header-row">
           <div>
             <h1 id="menu-title">Your drafts</h1>
-            <p id="menu-subtitle">Pick a note to keep writing, or start something new. Everything here lives only in this browser.</p>
+            <p id="menu-subtitle">Drafts save on this device. Sign in to sync your songs and folders with your account.</p>
           </div>
           <div style="display:flex; gap:10px; flex-shrink:0;">
+            <button class="help-btn" id="launch-apple-emulator-btn" title="Preview your drafts in the Apple Music emulator"><span class="help-mark">♪</span> Apple Music</button>
+            <button class="help-btn" id="launch-spotify-emulator-btn" title="Preview your drafts in the Spotify emulator"><span class="help-mark">♫</span> Spotify</button>
             <button class="help-btn" id="new-collection-btn" title="Group drafts into an EP, album, or any collection you like — totally optional"><span class="help-mark">+</span> Collection</button>
             <button class="help-btn" id="open-help-btn" title="Tips for this page"><span class="help-mark">?</span> Help</button>
           </div>
@@ -2704,6 +2814,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
   const LAST_CLOUD_UID_KEY = 'manuscript_last_cloud_uid_v1';
   const CUSTOM_THEME_KEY = 'manuscript_custom_theme_v1';
   const SIDEBAR_SORT_KEY = 'manuscript_sidebar_sort_v1';
+  const COLLECTIONS_UPDATED_KEY = 'manuscript_collections_updated_v1';
+  const AUDIO_POSITION_PREFIX = 'manuscript_audio_position_v1_';
 
   // Some sandboxed/preview environments block storage entirely (reads/writes throw).
   // This wrapper tries localStorage first, then sessionStorage, and finally an
@@ -2791,12 +2903,12 @@ Everything saves automatically, right in this file — nothing leaves your brows
     }).catch(err=>{ audioDbPromise = null; throw err; });
     return audioDbPromise;
   }
-  async function saveAudioBlob(draftId, blob, fileName){
+  async function saveAudioBlob(draftId, blob, fileName, savedAt){
     try{
       const db = await openAudioDB();
       await new Promise((resolve, reject)=>{
         const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
-        tx.objectStore(AUDIO_STORE_NAME).put({ draftId, blob, fileName: fileName || '', savedAt: Date.now() });
+        tx.objectStore(AUDIO_STORE_NAME).put({ draftId:String(draftId), blob, fileName: fileName || '', savedAt: Number(savedAt) || Date.now() });
         tx.oncomplete = resolve;
         tx.onerror = ()=> reject(tx.error);
       });
@@ -2831,6 +2943,113 @@ Everything saves automatically, right in this file — nothing leaves your brows
     }catch(e){ /* nothing to clean up if this fails — non-fatal */ }
   }
 
+  function cloudAudioPath(uid, draftId){
+    return 'users/' + uid + '/audio/' + encodeURIComponent(String(draftId));
+  }
+  async function uploadAudioToCloud(draftId, blob, fileName, savedAt){
+    if(!account.signedIn || !account.uid || !blob) return false;
+    if(!firebaseStorage){
+      showCloudSyncWarning('Firebase Storage is unavailable, so this audio can only be saved on this device.', 'audio');
+      return false;
+    }
+    const uploadUid = account.uid;
+    const path = cloudAudioPath(uploadUid, draftId);
+    const audioSavedAt = Number(savedAt) || Date.now();
+    let cloudPhase = 'storage';
+    try{
+      const ref = firebaseStorage.ref().child(path);
+      await ref.put(blob, {
+        contentType: blob.type || 'application/octet-stream',
+        customMetadata: { draftId:String(draftId), fileName:String(fileName || 'audio') }
+      });
+      cloudPhase = 'firestore';
+      if(account.uid !== uploadUid) return false;
+      const draft = drafts.find(d=>String(d.id) === String(draftId));
+      if(!draft) return false;
+      draft.audioCloud = {
+        path,
+        fileName:String(fileName || 'audio'),
+        contentType:blob.type || 'application/octet-stream',
+        size:Number(blob.size) || 0,
+        updatedAt:audioSavedAt
+      };
+      draft.updated = Math.max(Number(draft.updated) || 0, audioSavedAt, Date.now());
+      safeLS.setItem(STORAGE_KEY, JSON.stringify(drafts));
+      const col = cloudDraftsCollection();
+      if(!col) return false;
+      await col.doc(String(draftId)).set(sanitizeForCloud(draft), { merge:true });
+      if(sessionAudio.draftId === String(draftId) || sessionAudio.draftId === draftId) sessionAudio.cloudPersisted = true;
+      renderList();
+      clearCloudSyncWarning('audio');
+      return true;
+    }catch(e){
+      console.error('Could not save audio to your account:', e);
+      showCloudSyncWarning('Audio could not be uploaded to your account: ' + describeCloudError(e, cloudPhase), 'audio');
+      return false;
+    }
+  }
+  async function downloadAudioFromCloud(draft){
+    if(!account.uid || !firebaseStorage || !draft || !draft.audioCloud) return null;
+    const meta = draft.audioCloud;
+    const expectedPrefix = 'users/' + account.uid + '/audio/';
+    if(typeof meta.path !== 'string' || !meta.path.startsWith(expectedPrefix)) return null;
+    try{
+      const url = await firebaseStorage.ref().child(meta.path).getDownloadURL();
+      const response = await fetch(url);
+      if(!response.ok) throw new Error('Audio download failed (' + response.status + ').');
+      const blob = await response.blob();
+      const record = {
+        draftId:String(draft.id),
+        blob,
+        fileName:meta.fileName || 'audio',
+        savedAt:Number(meta.updatedAt) || Date.now()
+      };
+      const saved = await saveAudioBlob(draft.id, blob, record.fileName, record.savedAt);
+      if(saved){
+        audioMissingDraftIds.delete(String(draft.id));
+        if(sessionAudio.draftId === String(draft.id) || sessionAudio.draftId === draft.id){
+          if(sessionAudio.el) sessionAudio.el.pause();
+          if(sessionAudio.url) URL.revokeObjectURL(sessionAudio.url);
+          sessionAudio = { draftId:null, url:null, el:null };
+        }
+      }
+      return saved ? record : null;
+    }catch(e){
+      console.error('Could not restore saved audio:', e);
+      showCloudSyncWarning('Saved audio could not be downloaded: ' + describeCloudError(e, 'storage'), 'audio');
+      return null;
+    }
+  }
+  async function syncCloudAudioForAccount(uid){
+    if(!uid || !account.signedIn || account.uid !== uid) return;
+    if(!firebaseStorage){
+      const localAudioRecords = await Promise.all(drafts.map(d=>loadAudioBlob(d.id)));
+      if(drafts.some(d=>d.audioCloud) || localAudioRecords.some(Boolean)) showCloudSyncWarning('Firebase Storage is unavailable, so cloud audio cannot be restored.', 'audio');
+      return;
+    }
+    for(const draft of drafts.slice()){
+      if(!account.signedIn || account.uid !== uid) return;
+      const local = await loadAudioBlob(draft.id);
+      const meta = draft.audioCloud;
+      const cloudPathValid = !!(meta && typeof meta.path === 'string' && meta.path.startsWith('users/' + uid + '/audio/'));
+      const localTime = local ? Number(local.savedAt) || 0 : 0;
+      const cloudTime = cloudPathValid ? Number(meta.updatedAt) || 0 : 0;
+      if(local && (!cloudPathValid || localTime > cloudTime)){
+        await uploadAudioToCloud(draft.id, local.blob, local.fileName, local.savedAt);
+      } else if(cloudPathValid && (!local || cloudTime > localTime)){
+        await downloadAudioFromCloud(draft);
+      }
+    }
+    if(getActive() && screen === 'editor') renderMain();
+  }
+  async function deleteCloudAudioForDraft(draft){
+    if(!draft || !draft.audioCloud || !firebaseStorage || !account.uid) return;
+    const path = draft.audioCloud.path;
+    if(typeof path !== 'string' || !path.startsWith('users/' + account.uid + '/audio/')) return;
+    try{ await firebaseStorage.ref().child(path).delete(); }
+    catch(e){ console.warn('Could not remove cloud audio:', e); }
+  }
+
   // Detect up front (not just on first failed write) so we can warn immediately.
   function detectStorage(){
     for(const store of persistentStores){
@@ -2859,17 +3078,40 @@ Everything saves automatically, right in this file — nothing leaves your brows
   const audioMissingDraftIds = new Set(); // drafts confirmed to have no saved audio in IndexedDB this session
   let syncPlaybackDraftId = null;
   let syncCursorIdx = null; // raw lyric-line index that's "next up" to be tapped in sync mode
+  let syncCursorDraftId = null;
+  let wordSyncCursorKey = null; // line:word key that's next up in word-sync mode
   let wordSyncMode = false; // false = syncing whole lines, true = syncing individual words
+  let wordSyncCursorDraftId = null;
   let syncHold = null; // { kind:'line'|'word', idx, wordIdx, startTime } while space/tap-btn is held down; null otherwise
   let syncPrevActiveIdx = null; // last highlighted line during karaoke playback, so we only re-scroll on change
   let syncUserScrollUntil = 0; // timestamp (performance.now()) until which auto-scroll is suppressed because the person is scrolling manually
 
-  // ---------- account state (placeholder until a backend is wired in) ----------
-  // NOTE: this is intentionally NOT real authentication yet. Real Google Sign-In
-  // requires a backend (Firebase Auth + Firestore, or similar) so that "owner"
-  // permissions are enforced by a server, not just by this client-side JS —
-  // otherwise anyone could open dev tools and grant themselves owner access.
-  // This object is where that real session will plug in once that's set up.
+  function saveAudioPosition(draftId, audioEl){
+    if(!draftId || !audioEl || !Number.isFinite(audioEl.currentTime)) return;
+    safeLS.setItem(AUDIO_POSITION_PREFIX + String(draftId), String(audioEl.currentTime));
+  }
+  function restoreAudioPosition(draftId, audioEl){
+    const saved = Number(safeLS.getItem(AUDIO_POSITION_PREFIX + String(draftId)));
+    if(Number.isFinite(saved) && saved > 0 && audioEl.duration && saved < audioEl.duration - 0.5){
+      audioEl.currentTime = saved;
+    }
+  }
+  function resetSyncCursorsForDraftSwitch(nextDraftId){
+    if(String(activeId || '') === String(nextDraftId || '')) return;
+    const current = getActive();
+    if(syncHold && current && String(sessionAudio.draftId || '') === String(current.id)) endSyncHold(current);
+    syncHold = null;
+    syncCursorIdx = null;
+    wordSyncCursorKey = null;
+    syncCursorDraftId = null;
+    wordSyncCursorDraftId = null;
+    syncPlaybackDraftId = null;
+    syncPrevActiveIdx = null;
+  }
+
+  // ---------- account state ----------
+  // Firebase Auth provides the signed-in identity. Owner-only UI checks are
+  // client-side; Firestore and Storage rules must enforce access to cloud data.
   let account = { signedIn: false, email: null, name: null, photo: null, uid: null };
   function isOwner(){ return account.signedIn && account.email === OWNER_EMAIL; }
 
@@ -2994,10 +3236,12 @@ Everything saves automatically, right in this file — nothing leaves your brows
   };
   let firebaseAuth = null;
   let firestoreDb = null;
+  let firebaseStorage = null;
   try{
     firebase.initializeApp(firebaseConfig);
     firebaseAuth = firebase.auth();
     try{ firestoreDb = firebase.firestore(); }catch(e){ console.error('Firestore init failed:', e); }
+    try{ firebaseStorage = firebase.storage(); }catch(e){ console.error('Firebase Storage init failed:', e); }
     firebaseAuth.onAuthStateChanged(user => {
       const wasSignedIn = account.signedIn;
       const prevUid = account.uid;
@@ -3012,8 +3256,10 @@ Everything saves automatically, right in this file — nothing leaves your brows
       const switchedAccount = !!(account.signedIn && wasSignedIn && prevUid && account.uid && prevUid !== account.uid);
       const firstSeenUidThisSession = !!(account.signedIn && safeLS.getItem(LAST_CLOUD_UID_KEY) !== account.uid);
       if(account.signedIn && (!wasSignedIn || switchedAccount || firstSeenUidThisSession)){
-        mergeCloudAndLocalDrafts();
-        mergeCloudSettings();
+        const syncUid = account.uid;
+        Promise.all([mergeCloudAndLocalDrafts(), mergeCloudSettings()]).then(()=>{
+          if(account.uid === syncUid) syncCloudAudioForAccount(syncUid);
+        });
         safeLS.setItem(LAST_CLOUD_UID_KEY, account.uid);
       }
     });
@@ -3110,9 +3356,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
     }
     if(anyFailed){
       const firstErr = results.find(r=>r.status==='rejected');
-      showCloudSyncWarning(describeCloudError(firstErr ? firstErr.reason : null));
+      showCloudSyncWarning(describeCloudError(firstErr ? firstErr.reason : null), 'drafts');
     } else {
-      clearCloudSyncWarning();
+      clearCloudSyncWarning('drafts');
     }
   }
 
@@ -3128,13 +3374,18 @@ Everything saves automatically, right in this file — nothing leaves your brows
       snapshot = await col.get();
     }catch(e){
       console.error('Could not load drafts from your account:', e);
-      showCloudSyncWarning(describeCloudError(e));
+      showCloudSyncWarning(describeCloudError(e), 'drafts');
       return;
     }
     let added = 0, updatedCount = 0;
     snapshot.forEach(doc=>{
       if(doc.id === CLOUD_SETTINGS_DOC_ID) return; // folders/preferences doc, not a draft
-      const cd = doc.data();
+      const cd = doc.data() || {};
+      cd.id = String(cd.id || doc.id);
+      if(!cd.id) return;
+      cd.collectionId = cd.collectionId ? String(cd.collectionId) : null;
+      cd.syncedTimes = cd.syncedTimes && typeof cd.syncedTimes === 'object' ? cd.syncedTimes : {};
+      cd.syncedWords = cd.syncedWords && typeof cd.syncedWords === 'object' ? cd.syncedWords : {};
       const existing = drafts.find(x=>x.id===cd.id);
       if(!existing){
         drafts.push(cd);
@@ -3158,11 +3409,11 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const col = cloudDraftsCollection();
     if(!col) return;
     try{
-      await col.doc(CLOUD_SETTINGS_DOC_ID).set(sanitizeForCloud({ correctionExceptions, collections }));
-      clearCloudSyncWarning();
+      await col.doc(CLOUD_SETTINGS_DOC_ID).set(sanitizeForCloud({ correctionExceptions, collections, collectionsUpdated }));
+      clearCloudSyncWarning('settings');
     }catch(e){
       console.error('Could not save preferences (folders, auto-correct exceptions) to your account:', e);
-      showCloudSyncWarning(describeCloudError(e));
+      showCloudSyncWarning(describeCloudError(e), 'settings');
     }
   }
 
@@ -3189,26 +3440,39 @@ Everything saves automatically, right in this file — nothing leaves your brows
       if(snap.exists){
         const cloud = snap.data();
         if(Array.isArray(cloud.correctionExceptions)){
-          const seen = new Set(correctionExceptions.map(w=>w.toLowerCase()));
-          cloud.correctionExceptions.forEach(w=>{
-            if(!seen.has(w.toLowerCase())){ correctionExceptions.push(w); seen.add(w.toLowerCase()); }
+          const seen = new Set(correctionExceptions.map(w=>String(w).toLowerCase()));
+          cloud.correctionExceptions.forEach(value=>{
+            const w = String(value || '').trim();
+            if(w && !seen.has(w.toLowerCase())){ correctionExceptions.push(w); seen.add(w.toLowerCase()); }
           });
           saveExceptions(true);
           renderExceptionChips();
         }
         if(Array.isArray(cloud.collections)){
-          const seenIds = new Set(collections.map(c=>c.id));
-          cloud.collections.forEach(c=>{
-            if(c && c.id && !seenIds.has(c.id)){ collections.push(c); seenIds.add(c.id); }
-          });
-          saveCollections(true);
+          const cloudCollectionsUpdated = Number(cloud.collectionsUpdated) || 0;
+          if(cloudCollectionsUpdated > collectionsUpdated){
+            collections = cloud.collections.filter(c=>c && c.id).map(c=>({ ...c, id:String(c.id) }));
+            collectionsUpdated = cloudCollectionsUpdated;
+            saveCollections(true);
+          } else {
+            const merged = collections.slice();
+            cloud.collections.forEach(c=>{
+              if(!c || !c.id) return;
+              const id = String(c.id);
+              const idx = merged.findIndex(local=>local.id === id);
+              if(idx === -1) merged.push({ ...c, id });
+              else if(cloudCollectionsUpdated === collectionsUpdated && Number(c.updated) > Number(merged[idx].updated || 0)) merged[idx] = { ...c, id };
+            });
+            collections = merged;
+            saveCollections(true);
+          }
           if(screen === 'menu') renderMenu();
         }
       }
       await pushSettingsToCloud();
     }catch(e){
       console.error('Could not sync preferences from your account:', e);
-      showCloudSyncWarning(describeCloudError(e));
+      showCloudSyncWarning(describeCloudError(e), 'settings');
     }
   }
 
@@ -3252,34 +3516,47 @@ Everything saves automatically, right in this file — nothing leaves your brows
     if(!ref) return;
     try{
       await ref.set({ customTheme, updated: Date.now() });
-      clearCloudSyncWarning();
+      clearCloudSyncWarning('theme');
     }catch(e){
       console.error('Could not publish the site theme:', e);
-      showCloudSyncWarning(describeCloudError(e));
+      showCloudSyncWarning(describeCloudError(e), 'theme');
     }
   }
 
   // Turns a raw Firestore error into a one-line hint that's actually actionable,
   // instead of a generic "something went wrong" the person can't act on.
-  function describeCloudError(err){
+  function describeCloudError(err, service){
     const code = err && err.code;
-    if(code === 'permission-denied') return "permission denied -- the Firestore security rules aren't published yet, or don't allow this account.";
+    if(service === 'storage' && (code === 'storage/unauthorized' || code === 'unauthorized')) return 'permission denied -- Firebase Storage rules must allow this signed-in account to access its own audio.';
+    if(code === 'permission-denied') return service === 'storage'
+      ? 'permission denied -- Firebase Storage rules must allow this signed-in account to access its own audio.'
+      : "permission denied -- the Firestore security rules aren't published yet, or don't allow this account.";
     if(code === 'unavailable') return 'the cloud service is unreachable right now -- check your connection.';
+    if(service === 'storage' && (code === 'storage/object-not-found' || code === 'not-found')) return 'the saved audio file was not found in Firebase Storage.';
     if(code === 'not-found') return "the Firestore database hasn't been created for this project yet.";
     return (err && err.message) ? err.message : 'an unknown error occurred.';
   }
 
   let cloudSyncWarningDismissed = false;
-  function showCloudSyncWarning(reason){
+  const cloudSyncIssues = {};
+  function renderCloudSyncWarning(){
     const el = document.getElementById('cloud-sync-warning');
     if(!el) return;
+    const issue = Object.entries(cloudSyncIssues)[0];
+    if(!issue){ el.classList.remove('show'); return; }
     const span = el.querySelector('span');
-    if(span) span.innerHTML = '\u26a0 <b>Cloud sync problem:</b> ' + escapeHtml(reason) + ' Your changes are still saved on this device, but won\'t reach your other devices until this is fixed.';
+    if(span) span.innerHTML = '\u26a0 <b>Cloud sync problem:</b> ' + escapeHtml(issue[1]) + ' Your changes are still saved on this device, but won\'t reach your other devices until this is fixed.';
     if(!cloudSyncWarningDismissed) el.classList.add('show');
   }
-  function clearCloudSyncWarning(){
-    const el = document.getElementById('cloud-sync-warning');
-    if(el) el.classList.remove('show');
+  function showCloudSyncWarning(reason, area){
+    cloudSyncIssues[area || 'general'] = reason;
+    cloudSyncWarningDismissed = false;
+    renderCloudSyncWarning();
+  }
+  function clearCloudSyncWarning(area){
+    if(area) delete cloudSyncIssues[area];
+    else Object.keys(cloudSyncIssues).forEach(key=>delete cloudSyncIssues[key]);
+    renderCloudSyncWarning();
   }
 
 
@@ -3287,7 +3564,14 @@ Everything saves automatically, right in this file — nothing leaves your brows
   function loadDrafts(){
     try{
       const raw = safeLS.getItem(STORAGE_KEY);
-      drafts = raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      drafts = Array.isArray(parsed) ? parsed.filter(d=>d && d.id).map(d=>({
+        ...d,
+        id:String(d.id),
+        collectionId:d.collectionId ? String(d.collectionId) : null,
+        syncedTimes:d.syncedTimes && typeof d.syncedTimes === 'object' ? d.syncedTimes : {},
+        syncedWords:d.syncedWords && typeof d.syncedWords === 'object' ? d.syncedWords : {}
+      })) : [];
     }catch(e){ drafts = []; }
     try{
       activeId = safeLS.getItem(ACTIVE_KEY) || null;
@@ -3298,6 +3582,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     try{
       safeLS.setItem(STORAGE_KEY, JSON.stringify(drafts));
       if(activeId) safeLS.setItem(ACTIVE_KEY, activeId);
+      else safeLS.removeItem(ACTIVE_KEY);
       showSaved();
       scheduleCloudPush();
     }catch(e){
@@ -3325,6 +3610,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const descriptionEl = document.getElementById('description-input');
     const lyricsEl = document.getElementById('lyrics-input');
     if(!titleEl) return; // not in editor view, nothing to flush
+    if(d.lyrics !== lyricsEl.value) reconcileSyncAfterLyricsEdit(d, d.lyrics || '', lyricsEl.value);
     d.title = titleEl.value;
     d.artist = artistEl.value;
     d.description = descriptionEl.value;
@@ -3332,9 +3618,102 @@ Everything saves automatically, right in this file — nothing leaves your brows
     d.updated = Date.now();
     persist();
   }
-  window.addEventListener('beforeunload', flushPendingSave);
+
+  function buildSequenceIndexMap(oldItems, newItems, normalize){
+    const map = new Map();
+    const oldCount = oldItems.length, newCount = newItems.length;
+    const sig = value => normalize(String(value || ''));
+    if(!oldCount || !newCount) return map;
+    // Lyrics are normally short. For unusually large pastes, keep memory bounded
+    // and preserve aligned sections where their line counts still match.
+    if(oldCount * newCount > 1500000){
+      let prefix = 0;
+      while(prefix < oldCount && prefix < newCount && sig(oldItems[prefix]) === sig(newItems[prefix])){
+        map.set(prefix, prefix); prefix++;
+      }
+      let oldEnd = oldCount, newEnd = newCount;
+      while(oldEnd > prefix && newEnd > prefix && sig(oldItems[oldEnd-1]) === sig(newItems[newEnd-1])){
+        oldEnd--; newEnd--;
+      }
+      if(oldEnd - prefix === newEnd - prefix){
+        for(let i=prefix;i<oldEnd;i++) map.set(i, i);
+      }
+      for(let i=0;i<oldCount-oldEnd;i++) map.set(oldEnd+i, newEnd+i);
+      return map;
+    }
+    const rows = Array.from({length:oldCount+1}, ()=>new Uint32Array(newCount+1));
+    for(let i=oldCount-1;i>=0;i--){
+      for(let j=newCount-1;j>=0;j--){
+        rows[i][j] = sig(oldItems[i]) === sig(newItems[j])
+          ? rows[i+1][j+1] + 1
+          : Math.max(rows[i+1][j], rows[i][j+1]);
+      }
+    }
+    const exact = [];
+    let i = 0, j = 0;
+    while(i < oldCount && j < newCount){
+      if(sig(oldItems[i]) === sig(newItems[j])){
+        exact.push([i,j]); i++; j++;
+      } else if(rows[i+1][j] >= rows[i][j+1]) i++;
+      else j++;
+    }
+    const anchors = [[-1,-1], ...exact, [oldCount,newCount]];
+    for(let a=0;a<anchors.length-1;a++){
+      const [oldAnchor,newAnchor] = anchors[a];
+      const [oldNext,newNext] = anchors[a+1];
+      const oldGap = oldNext-oldAnchor-1;
+      const newGap = newNext-newAnchor-1;
+      if(oldGap === newGap){
+        for(let offset=1;offset<=oldGap;offset++) map.set(oldAnchor+offset,newAnchor+offset);
+      }
+      if(oldNext < oldCount) map.set(oldNext,newNext);
+    }
+    return map;
+  }
+  function reconcileSyncAfterLyricsEdit(draft, oldLyrics, newLyrics){
+    if(String(oldLyrics) === String(newLyrics)) return;
+    const oldLines = String(oldLyrics).split('\n');
+    const newLines = String(newLyrics).split('\n');
+    const lineMap = buildSequenceIndexMap(oldLines, newLines, line=>line.trim().replace(/\s+/g,' ').toLowerCase());
+    const nextTimes = {};
+    Object.entries(draft.syncedTimes || {}).forEach(([oldIdx,time])=>{
+      const newIdx = lineMap.get(Number(oldIdx));
+      if(newIdx !== undefined) nextTimes[newIdx] = time;
+    });
+    const nextWords = {};
+    Object.entries(draft.syncedWords || {}).forEach(([key,time])=>{
+      const separator = key.indexOf(':');
+      if(separator < 1) return;
+      const oldLineIdx = Number(key.slice(0,separator));
+      const oldWordIdx = Number(key.slice(separator+1));
+      const newLineIdx = lineMap.get(oldLineIdx);
+      if(newLineIdx === undefined) return;
+      const oldTokens = (oldLines[oldLineIdx] || '').trim().split(/\s+/).filter(Boolean);
+      const newTokens = (newLines[newLineIdx] || '').trim().split(/\s+/).filter(Boolean);
+      const wordMap = buildSequenceIndexMap(oldTokens,newTokens,word=>word.toLowerCase().replace(/[.,!?;:"'(){}\[\]]/g,''));
+      const newWordIdx = wordMap.get(oldWordIdx);
+      if(newWordIdx !== undefined) nextWords[newLineIdx + ':' + newWordIdx] = time;
+    });
+    if(Object.keys(draft.syncedTimes || {}).length) draft.syncedTimes = nextTimes;
+    if(Object.keys(draft.syncedWords || {}).length) draft.syncedWords = nextWords;
+    if(String(syncCursorDraftId || '') === String(draft.id)) syncCursorIdx = null;
+    if(String(wordSyncCursorDraftId || '') === String(draft.id)) wordSyncCursorKey = null;
+  }
+  function flushAppState(){
+    flushPendingSave();
+    if(sessionAudio.el) saveAudioPosition(sessionAudio.draftId, sessionAudio.el);
+    if(account.signedIn && firestoreDb){
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = null;
+      pushAllDraftsToCloud();
+    }
+  }
+  window.addEventListener('beforeunload', flushAppState);
+  window.addEventListener('pagehide', flushAppState);
   document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState === 'hidden') flushPendingSave();
+    if(document.visibilityState === 'hidden'){
+      flushAppState();
+    }
   });
 
   let storageWarningDismissed = false;
@@ -3353,7 +3732,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
   });
   document.getElementById('cloud-sync-warning-dismiss').addEventListener('click', ()=>{
     cloudSyncWarningDismissed = true;
-    clearCloudSyncWarning();
+    const warning = document.getElementById('cloud-sync-warning');
+    if(warning) warning.classList.remove('show');
   });
 
   function showSaved(){
@@ -3370,6 +3750,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
   function uid(){ return 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8); }
 
   function newDraft(){
+    flushPendingSave();
     const d = {
       id: uid(),
       title: '',
@@ -3383,6 +3764,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       updated: Date.now()
     };
     drafts.unshift(d);
+    resetSyncCursorsForDraftSwitch(d.id);
     activeId = d.id;
     screen = 'editor';
     persist();
@@ -3396,13 +3778,29 @@ Everything saves automatically, right in this file — nothing leaves your brows
     if(!d) return;
     const label = d.title || 'this untitled draft';
     if(!confirm('Delete "' + label + '"? This can\'t be undone.')) return;
+    const nextActiveId = activeId === id
+      ? (drafts.find(x=>x.id!==id) || {}).id || null
+      : activeId;
+    if(activeId === id) resetSyncCursorsForDraftSwitch(nextActiveId);
     drafts = drafts.filter(x=>x.id!==id);
     if(activeId === id){
-      activeId = drafts.length ? drafts[0].id : null;
+      activeId = nextActiveId;
       if(!activeId) screen = 'menu';
     }
+    if(String(sessionAudio.draftId || '') === String(id)){
+      if(sessionAudio.el){
+        saveAudioPosition(sessionAudio.draftId, sessionAudio.el);
+        sessionAudio.el.pause();
+      }
+      if(sessionAudio.url) URL.revokeObjectURL(sessionAudio.url);
+      sessionAudio = { draftId:null, url:null, el:null };
+      audioLoadToken++;
+      audioLoadingDraftId = null;
+    }
     if(account.signedIn) pendingCloudDeletes.push(id);
+    deleteCloudAudioForDraft(d);
     deleteAudioBlob(id);
+    safeLS.removeItem(AUDIO_POSITION_PREFIX + String(id));
     persist();
     renderAll();
   }
@@ -3413,6 +3811,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
   function selectDraft(id){
     flushPendingSave();
+    resetSyncCursorsForDraftSwitch(id);
     activeId = id;
     screen = 'editor';
     safeLS.setItem(ACTIVE_KEY, activeId);
@@ -3421,6 +3820,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
   function showMenu(){
     flushPendingSave();
+    const current = getActive();
+    if(syncHold && current && String(sessionAudio.draftId || '') === String(current.id)) endSyncHold(current);
     screen = 'menu';
     showingScrapped = false;
     renderAll();
@@ -3462,18 +3863,24 @@ Everything saves automatically, right in this file — nothing leaves your brows
     syncEmulatorAccessFlag();
   }
 
-  // The Apple Music-style emulator lives in a separate file
-  // (AMemulator.html) so it can be reused outside this app's editor shell. It has
-  // no server to check identity against, so it trusts this flag instead — which
-  // this file only ever sets while the real, currently-signed-in Google account
-  // is the owner account, and clears the instant that stops being true (sign out,
-  // switch accounts, etc). Runs every time the account box re-renders.
+  // The Spotify preview still uses this same-origin hint; the Apple Music
+  // preview is public-friendly and no longer checks it.
   function syncEmulatorAccessFlag(){
-    if(isOwner()){
+    if(unlockFlagState.value){
       safeLS.setItem('emulator_access', 'true');
     } else {
       safeLS.removeItem('emulator_access');
     }
+  }
+
+  function launchAppleEmulator(){
+    if(!unlockFlagState.value) return;
+    window.open('AMemulator.html', '_blank');
+  }
+  function launchSpotifyEmulator(){
+    if(!unlockFlagState.value) return;
+    syncEmulatorAccessFlag();
+    window.open('Semulator.html', '_blank');
   }
 
   // ---------- rendering: sidebar ----------
@@ -3600,7 +4007,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
           '<button class="note-move-btn" data-move-down="' + d.id + '" title="Move down">▼</button>' +
         '</div>'
       : '';
-    const collectionObj = d.collectionId ? collections.find(c=>c.id===d.collectionId) : null;
+    const collectionObj = d.collectionId ? collections.find(c=>String(c.id)===String(d.collectionId)) : null;
     const chipHtml = allowOrganize
       ? '<button class="note-collection-chip" data-collection-chip="' + d.id + '" title="Move to a different collection">' +
           (collectionObj ? '📁 ' + escapeHtml(collectionObj.name) : '📂 Unsorted') +
@@ -3672,7 +4079,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     if(titleEl) titleEl.textContent = showingScrapped ? 'Scrapped drafts' : 'Your drafts';
     if(subtitleEl) subtitleEl.textContent = showingScrapped
       ? 'Set aside, not deleted. Restore one to bring it back to your main list, or delete it for good.'
-      : 'Pick a note to keep writing, or start something new. Group tracks into a collection below if you like — totally optional.';
+      : 'Drafts save on this device. Sign in to sync your songs, folders, lyrics, and audio with your account.';
     if(newColBtn) newColBtn.style.display = showingScrapped ? 'none' : '';
 
     grid.classList.remove('grouped', 'folder-view');
@@ -3681,7 +4088,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
     if(openCollection){
       grid.classList.add('folder-view');
-      const folderDrafts = sortDraftsForSection(activeDrafts.filter(d=>d.collectionId===openCollection.id));
+      const folderDrafts = sortDraftsForSection(activeDrafts.filter(d=>String(d.collectionId)===String(openCollection.id)));
       grid.innerHTML = '<div class="folder-toolbar">' +
         '<button class="folder-back-btn" id="folder-back-btn">← All folders</button>' +
         '<div class="folder-toolbar-title">' + escapeHtml(openCollection.name) + '</div>' +
@@ -3702,10 +4109,13 @@ Everything saves automatically, right in this file — nothing leaves your brows
     } else {
       grid.classList.add('grouped');
       const sortedCollections = collections.slice().sort((a,b)=>(a.order||0)-(b.order||0));
-      const unsortedDrafts = sortDraftsForSection(activeDrafts.filter(d=>!d.collectionId));
+      // Drafts whose folder metadata arrived before the folder list (or references
+      // an older/deleted folder) stay visible here instead of disappearing.
+      const knownCollectionIds = new Set(collections.map(c=>String(c.id)));
+      const unsortedDrafts = sortDraftsForSection(activeDrafts.filter(d=>!d.collectionId || !knownCollectionIds.has(String(d.collectionId))));
       let html = renderUnsortedSectionHtml(unsortedDrafts);
       sortedCollections.forEach(col=>{
-        const colDrafts = sortDraftsForSection(activeDrafts.filter(d=>d.collectionId===col.id));
+        const colDrafts = sortDraftsForSection(activeDrafts.filter(d=>String(d.collectionId)===String(col.id)));
         html += renderCollectionSectionHtml(col, colDrafts);
       });
       grid.innerHTML = html;
@@ -3855,6 +4265,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
     menuScreen.classList.add('fading');
 
+    flushPendingSave();
+    resetSyncCursorsForDraftSwitch(id);
     activeId = id;
     screen = 'editor';
     safeLS.setItem(ACTIVE_KEY, activeId);
@@ -3885,6 +4297,11 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const audioSlot = document.getElementById('audio-bar-slot');
 
     const hintBar = document.getElementById('tag-hint-bar');
+
+    if(sessionAudio.el && sessionAudio.draftId && (screen === 'menu' || !d || String(sessionAudio.draftId) !== String(d.id))){
+      saveAudioPosition(sessionAudio.draftId, sessionAudio.el);
+      sessionAudio.el.pause();
+    }
 
     if(screen === 'menu' || !d){
       menuScreen.style.display = 'block';
@@ -4002,9 +4419,13 @@ Everything saves automatically, right in this file — nothing leaves your brows
           audioLoadingDraftId = null;
           if(record && record.blob && getActive() && getActive().id === d.id && sessionAudio.draftId !== d.id){
             audioMissingDraftIds.delete(d.id);
+            if(sessionAudio.el) sessionAudio.el.pause();
+            if(sessionAudio.url) URL.revokeObjectURL(sessionAudio.url);
             const url = URL.createObjectURL(record.blob);
             const el = new Audio(url);
-            sessionAudio = { draftId: d.id, url, el, file: record.blob, fileName: record.fileName, persisted: true };
+            const cloudMeta = d.audioCloud;
+            const cloudSaved = !!(account.uid && cloudMeta && cloudMeta.path === cloudAudioPath(account.uid, d.id));
+            sessionAudio = { draftId: d.id, url, el, file: record.blob, fileName: record.fileName, persisted: true, cloudPersisted:cloudSaved };
             wireAudioElement(el);
           }else{
             audioMissingDraftIds.add(d.id);
@@ -4020,7 +4441,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
       slot.innerHTML = '<div class="audio-bar">' +
         '<button class="audio-upload-btn" id="audio-upload-trigger">🎵 Upload song audio</button>' +
-        '<span style="color:var(--ink-faint); font-size:11px;">Optional — lets you manually sync lyric lines to the track. Saved in this browser (not synced across devices); timestamps you set are always saved.</span>' +
+        '<span style="color:var(--ink-faint); font-size:11px;">Optional — sync lyrics to the track. Sign in to back up audio with your drafts and folders.</span>' +
         '<span style="flex:1"></span>' +
         '<button class="audio-upload-btn" id="song-export-btn" style="border-color:var(--line); color:var(--ink-faint);" title="Export this song as a single file (lyrics + sync + audio if loaded)">⬇ Export song</button>' +
         '<input type="file" id="audio-file-input" accept="audio/*" style="display:none;">' +
@@ -4031,17 +4452,28 @@ Everything saves automatically, right in this file — nothing leaves your brows
       document.getElementById('audio-file-input').addEventListener('change', (e)=>{
         const file = e.target.files[0];
         if(!file) return;
+        flushPendingSave();
+        const audioSavedAt = Date.now();
         audioLoadToken++;
         audioLoadingDraftId = null;
         audioMissingDraftIds.delete(d.id);
+        safeLS.removeItem(AUDIO_POSITION_PREFIX + String(d.id));
+        if(sessionAudio.el) sessionAudio.el.pause();
         if(sessionAudio.url) URL.revokeObjectURL(sessionAudio.url);
         const url = URL.createObjectURL(file);
         const el = new Audio(url);
-        sessionAudio = { draftId: d.id, url, el, file, fileName: file.name, persisted: false };
+        sessionAudio = { draftId: d.id, url, el, file, fileName: file.name, persisted: false, cloudPersisted:false };
         wireAudioElement(el);
-        saveAudioBlob(d.id, file, file.name).then(ok=>{
-          sessionAudio.persisted = ok;
-          if(getActive() && getActive().id === d.id) renderMain();
+        const uploadedAudio = sessionAudio;
+        saveAudioBlob(d.id, file, file.name, audioSavedAt).then(ok=>{
+          uploadedAudio.persisted = ok;
+          if(account.signedIn){
+            uploadAudioToCloud(d.id, file, file.name, audioSavedAt).then(cloudOk=>{
+              uploadedAudio.cloudPersisted = cloudOk;
+              if(sessionAudio === uploadedAudio && getActive() && getActive().id === d.id) renderMain();
+            });
+          }
+          if(sessionAudio === uploadedAudio && getActive() && getActive().id === d.id) renderMain();
         });
         renderMain();
       });
@@ -4054,7 +4486,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
       '<span class="audio-time" id="audio-time-cur">0:00</span>' +
       '<input type="range" id="audio-scrub" min="0" max="100" value="0" step="0.1">' +
       '<span class="audio-time" id="audio-time-dur">0:00</span>' +
-      (sessionAudio.persisted ? '<span style="color:var(--ink-faint); font-size:10.5px;" title="Saved in this browser\'s local storage">💾 saved</span>' : '') +
+      (sessionAudio.persisted ? '<span style="color:var(--ink-faint); font-size:10.5px;" title="Saved on this device">💾 device</span>' : '') +
+      (sessionAudio.cloudPersisted ? '<span style="color:var(--teal); font-size:10.5px;" title="Backed up to your signed-in account">☁ account</span>' : '') +
       '<button class="audio-upload-btn" id="song-export-btn" style="border-color:var(--line); color:var(--ink-faint);" title="Export this song as a single file (lyrics + sync + audio)">⬇ Export song</button>' +
       '<button class="audio-upload-btn" id="audio-eject" title="Delete this song\'s saved audio (timestamps you\'ve set stay intact)" style="border-color:var(--line); color:var(--ink-faint);">🗑 Remove audio</button>' +
       '</div>';
@@ -4068,7 +4501,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     document.getElementById('audio-play-icon').innerHTML = audioEl.paused
       ? '<path d="M8,5V19L19,12Z"/>'
       : '<path d="M6,5H10V19H6ZM14,5H18V19H14Z"/>';
-    durEl.textContent = fmtTime(audioEl.duration);
+    durEl.textContent = fmtDuration(audioEl.duration);
     document.getElementById('audio-time-cur').textContent = fmtTime(audioEl.currentTime);
     if(audioEl.duration) scrub.value = (audioEl.currentTime/audioEl.duration)*100;
 
@@ -4088,7 +4521,12 @@ Everything saves automatically, right in this file — nothing leaves your brows
       if(sessionAudio.url) URL.revokeObjectURL(sessionAudio.url);
       const draftId = sessionAudio.draftId;
       sessionAudio = { draftId: null, url: null, el: null };
+      safeLS.removeItem(AUDIO_POSITION_PREFIX + String(draftId));
       syncPlaybackDraftId = null;
+      const draft = drafts.find(item=>String(item.id) === String(draftId));
+      const oldCloudAudio = draft && draft.audioCloud ? { audioCloud:draft.audioCloud } : null;
+      if(draft){ delete draft.audioCloud; draft.updated = Date.now(); persist(); }
+      if(oldCloudAudio) deleteCloudAudioForDraft(oldCloudAudio);
       deleteAudioBlob(draftId).then(()=> renderMain());
       renderMain();
     });
@@ -4129,14 +4567,34 @@ Everything saves automatically, right in this file — nothing leaves your brows
     // kept as a fallback so the time/scrub UI still updates correctly in
     // browsers/timings where the rAF loop hasn't picked up yet
     el.addEventListener('timeupdate', ()=> refreshAudioTimeUI(el));
+    let lastPositionWrite = 0;
+    el.addEventListener('timeupdate', ()=>{
+      const now = Date.now();
+      if(now - lastPositionWrite > 1500){
+        saveAudioPosition(sessionAudio.draftId, el);
+        lastPositionWrite = now;
+      }
+    });
     el.addEventListener('seeked', ()=>{
+      saveAudioPosition(sessionAudio.draftId, el);
       refreshAudioTimeUI(el);
       updateSyncHighlight();
       refreshAppleTransportUI();
     });
     el.addEventListener('loadedmetadata', ()=>{
+      restoreAudioPosition(sessionAudio.draftId, el);
       const dur = document.getElementById('audio-time-dur');
-      if(dur) dur.textContent = fmtTime(el.duration);
+      if(dur) dur.textContent = fmtDuration(el.duration);
+      // Persist the source duration with its draft so the emulator can show it
+      // in every library row, including after local or account audio restore.
+      if(sessionAudio.el === el && Number.isFinite(el.duration) && el.duration > 0){
+        const draft = drafts.find(item => String(item.id) === String(sessionAudio.draftId));
+        if(draft && Math.abs((Number(draft.audioDuration) || 0) - el.duration) > 0.05){
+          draft.audioDuration = el.duration;
+          draft.updated = Math.max(Number(draft.updated) || 0, Date.now());
+          persist();
+        }
+      }
       refreshAppleTransportUI();
     });
     el.addEventListener('play', ()=>{
@@ -4146,6 +4604,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       startAppleSmoothLoop();
     });
     el.addEventListener('pause', ()=>{
+      saveAudioPosition(sessionAudio.draftId, el);
       const icon = document.getElementById('audio-play-icon');
       if(icon) icon.innerHTML = '<path d="M8,5V19L19,12Z"/>';
       refreshAppleTransportUI();
@@ -4227,36 +4686,112 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // the same way without a one-time migration pass.
   function normTime(t){
     if(t === undefined || t === null) return undefined;
-    if(typeof t === 'number') return Number.isFinite(t) ? { start: t, end: t } : undefined;
+    if(typeof t === 'number'){
+      return Number.isFinite(t) && t >= 0 ? { start:t, end:t, hasDuration:false } : undefined;
+    }
     if(typeof t !== 'object') return undefined;
     const start = Number(t.start);
-    if(!Number.isFinite(start)) return undefined;
-    const end = Number(t.end);
-    return { start, end: Number.isFinite(end) ? Math.max(start, end) : start };
+    if(!Number.isFinite(start) || start < 0) return undefined;
+    const rawEnd = Number(t.end);
+    const hasDuration = Number.isFinite(rawEnd) && rawEnd > start + 0.01;
+    return { start, end:hasDuration ? rawEnd : start, hasDuration };
   }
 
   function getSyncEntries(draft){
     const entries = new Map();
-    Object.entries(draft.syncedTimes || {}).forEach(([idx, value]) => {
-      const time = normTime(value);
-      if(time) entries.set(String(idx), time);
-    });
-    Object.entries(draft.syncedWords || {}).forEach(([key, value]) => {
-      const separator = key.indexOf(':');
-      if(separator < 1) return;
-      const lineIdx = key.slice(0, separator);
-      const time = normTime(value);
-      if(!time) return;
-      const existing = entries.get(lineIdx);
-      if(!existing){
-        entries.set(lineIdx, { start: time.start, end: time.end });
-      } else if(!draft.syncedTimes || draft.syncedTimes[lineIdx] === undefined){
+    const rawLines = (draft.lyrics || '').split('\n');
+    const add = (lineIdx, time) => {
+      const index = Number(lineIdx);
+      if(!Number.isInteger(index) || index < 0 || index >= rawLines.length) return;
+      const line = rawLines[index].trim();
+      if(!line || /^\[.+\]$/.test(line) || !time) return;
+      const key = String(index);
+      const existing = entries.get(key);
+      if(!existing) entries.set(key, { start:time.start, end:time.end, hasDuration:time.hasDuration });
+      else{
         existing.start = Math.min(existing.start, time.start);
         existing.end = Math.max(existing.end, time.end);
+        existing.hasDuration = existing.hasDuration || time.hasDuration;
       }
+    };
+    Object.entries(draft.syncedTimes || {}).forEach(([idx, value]) => {
+      const time = normTime(value);
+      add(idx, time);
+    });
+    Object.entries(draft.syncedWords || {}).forEach(([key, value]) => {
+      const match = String(key).match(/^(\d+):(\d+)$/);
+      if(!match) return;
+      const lineIdx = Number(match[1]);
+      const wordIdx = Number(match[2]);
+      const words = rawLines[lineIdx] && rawLines[lineIdx].trim()
+        ? rawLines[lineIdx].trim().split(/\s+/)
+        : [];
+      if(wordIdx >= words.length) return;
+      const time = normTime(value);
+      if(!time) return;
+      add(lineIdx, time);
     });
     return Array.from(entries, ([idx, time]) => ({ idx, time }))
-      .sort((a,b) => a.time.start - b.time.start);
+      .sort((a,b) => a.time.start - b.time.start || Number(a.idx) - Number(b.idx));
+  }
+
+  function getSyncLineEnd(draft, entry, entries, duration){
+    const start = entry.time.start;
+    const next = entries.find(item => item.idx !== entry.idx && item.time.start > start + 0.01);
+    const nextStart = next ? next.time.start : null;
+    const explicit = normTime((draft.syncedTimes || {})[entry.idx]);
+    let end = explicit && explicit.hasDuration ? explicit.end : nextStart;
+    // Line-level taps can end at the first word's boundary even when word-level
+    // timings continue. Keep the line active through its final timed word.
+    const latestWordEnd = Object.entries(draft.syncedWords || {}).reduce((latest, [key, value]) => {
+      const match = String(key).match(/^(\d+):(\d+)$/);
+      if(!match || match[1] !== String(entry.idx)) return latest;
+      const wordTime = normTime(value);
+      return wordTime && wordTime.hasDuration ? Math.max(latest, wordTime.end) : latest;
+    }, -Infinity);
+    if(Number.isFinite(latestWordEnd)) end = Number.isFinite(end) ? Math.max(end, latestWordEnd) : latestWordEnd;
+    if(nextStart !== null && nextStart !== undefined && end !== null && end !== undefined){
+      end = Math.min(end, nextStart);
+    }
+    if(!Number.isFinite(end) || end <= start){
+      const line = ((draft.lyrics || '').split('\n')[Number(entry.idx)] || '').trim();
+      const wordCount = line.split(/\s+/).filter(Boolean).length;
+      const prior = entries.filter(item => item.time.start < start - 0.01).slice(-3);
+      const priorSpans = prior.slice(1).map((item, index) => {
+        const previous = prior[index];
+        const previousLine = ((draft.lyrics || '').split('\n')[Number(previous.idx)] || '').trim();
+        return (item.time.start - previous.time.start) / Math.max(1, previousLine.split(/\s+/).filter(Boolean).length);
+      }).filter(value => Number.isFinite(value) && value > 0.08 && value < 1.2);
+      const secondsPerWord = priorSpans.length ? priorSpans.reduce((sum, value) => sum + value, 0) / priorSpans.length : 0.32;
+      const estimated = Math.max(1.2, Math.min(8, wordCount * secondsPerWord + 0.35));
+      end = start + estimated;
+    }
+    if(Number.isFinite(duration) && duration > start) end = Math.min(end, duration);
+    return Math.max(start + 0.05, end);
+  }
+
+  function getEffectiveWordTimes(draft, lineIdx, entries, duration){
+    const rawLine = (draft.lyrics || '').split('\n')[Number(lineIdx)] || '';
+    const words = rawLine.trim().split(/\s+/).filter(Boolean);
+    const rawTimes = words.map((_, wordIdx) => normTime((draft.syncedWords || {})[wordKey(lineIdx, wordIdx)]));
+    const lineEntry = entries.find(entry => entry.idx === String(lineIdx));
+    const lineEnd = lineEntry ? getSyncLineEnd(draft, lineEntry, entries, duration) : duration;
+    const intervals = new Map();
+    rawTimes.forEach((time, wordIdx) => {
+      if(!time) return;
+      const nextWord = rawTimes.slice(wordIdx + 1).find(item => item && item.start > time.start + 0.01);
+      const nextStart = nextWord ? nextWord.start : null;
+      let end = time.hasDuration ? time.end : (nextStart ?? lineEnd);
+      if(nextStart !== null && nextStart !== undefined) end = Math.min(end, nextStart);
+      if(Number.isFinite(lineEnd) && lineEnd > time.start) end = Math.min(end, lineEnd);
+      if(!Number.isFinite(end) || end <= time.start){
+        end = nextStart && nextStart > time.start
+          ? nextStart
+          : (Number.isFinite(duration) && duration > time.start ? duration : time.start + 0.24);
+      }
+      intervals.set(wordIdx, { start:time.start, end:Math.max(time.start + 0.05, end) });
+    });
+    return intervals;
   }
 
   function firstUnsyncedLineIdx(d){
@@ -4284,12 +4819,21 @@ Everything saves automatically, right in this file — nothing leaves your brows
     return next ? wordKey(next.lineIdx, next.wordIdx) : firstUnsyncedWordKey(d);
   }
 
-  function initSyncCursor(d){ syncCursorIdx = firstUnsyncedLineIdx(d); }
-  function initWordSyncCursor(d){ wordSyncCursorKey = firstUnsyncedWordKey(d); }
+  function initSyncCursor(d){ syncCursorDraftId = String(d.id); syncCursorIdx = firstUnsyncedLineIdx(d); }
+  function initWordSyncCursor(d){ wordSyncCursorDraftId = String(d.id); wordSyncCursorKey = firstUnsyncedWordKey(d); }
 
   function renderSyncPane(d){
     const pane = document.getElementById('sync-pane');
     const loaded = sessionAudio.draftId === d.id;
+
+    if(String(syncCursorDraftId || '') !== String(d.id)){
+      syncCursorDraftId = String(d.id);
+      syncCursorIdx = null;
+    }
+    if(String(wordSyncCursorDraftId || '') !== String(d.id)){
+      wordSyncCursorDraftId = String(d.id);
+      wordSyncCursorKey = null;
+    }
 
     if(!loaded){
       pane.innerHTML = '<div class="sync-no-audio">Upload the song\'s audio above to start syncing lyric lines to it.</div>';
@@ -4392,6 +4936,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
           const key = wordKey(el.dataset.lineIdx, el.dataset.wordIdx);
           const t = d.syncedWords[key];
           if(sessionAudio.el && t) sessionAudio.el.currentTime = t.start;
+          wordSyncCursorDraftId = String(d.id);
           wordSyncCursorKey = key;
           renderSyncPane(d);
         });
@@ -4402,6 +4947,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
           const idx = el.dataset.lineIdx;
           const t = normTime(d.syncedTimes[idx]);
           if(sessionAudio.el && t) sessionAudio.el.currentTime = t.start;
+          syncCursorDraftId = String(d.id);
           syncCursorIdx = idx;
           renderSyncPane(d);
         });
@@ -4448,7 +4994,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // Begins timing whichever line/word is "next up": remembers the playback position
   // the instant Space (or the dock button) goes down.
   function beginSyncHold(d){
-    if(syncHold || !sessionAudio.el) return;
+    if(syncHold || !sessionAudio.el || String(sessionAudio.draftId || '') !== String(d.id)) return;
     if(sessionAudio.el.paused) sessionAudio.el.play().catch(()=>{});
     if(wordSyncMode){
       if(wordSyncCursorKey === null) return;
@@ -4469,7 +5015,11 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // Patches the DOM in place instead of re-rendering the whole pane, so the
   // teleprompter never resets its scroll position back to the top.
   function endSyncHold(d){
-    if(!syncHold || !sessionAudio.el) return;
+    if(!syncHold) return;
+    if(!sessionAudio.el || String(sessionAudio.draftId || '') !== String(d.id)){
+      syncHold = null;
+      return;
+    }
     const startTime = syncHold.startTime;
     const endTime = Math.max(sessionAudio.el.currentTime, startTime + 0.05);
 
@@ -4480,6 +5030,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       d.updated = Date.now();
       persist();
       wordSyncCursorKey = nextWordAfter(d, prevKey);
+      wordSyncCursorDraftId = String(d.id);
       syncHold = null;
       patchSyncCursorMove(d, prevKey, wordSyncCursorKey, 'word');
     } else {
@@ -4488,6 +5039,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       d.updated = Date.now();
       persist();
       syncCursorIdx = nextLineAfter(d, prevIdx);
+      syncCursorDraftId = String(d.id);
       syncHold = null;
       patchSyncCursorMove(d, prevIdx, syncCursorIdx, 'line');
     }
@@ -4563,6 +5115,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       delete d.syncedWords[prevKey];
       d.updated = Date.now();
       persist();
+      wordSyncCursorDraftId = String(d.id);
       wordSyncCursorKey = prevKey;
       renderSyncPane(d);
     } else {
@@ -4580,6 +5133,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       delete d.syncedTimes[prevIdx];
       d.updated = Date.now();
       persist();
+      syncCursorDraftId = String(d.id);
       syncCursorIdx = prevIdx;
       renderSyncPane(d);
     }
@@ -4608,6 +5162,10 @@ Everything saves automatically, right in this file — nothing leaves your brows
     }
   });
   window.addEventListener('blur', ()=>{
+    const d = getActive();
+    if(mode === 'sync' && screen === 'editor' && syncHold && d && String(sessionAudio.draftId || '') === String(d.id)) endSyncHold(d);
+  });
+  window.addEventListener('blur', ()=>{
     if(syncHold){
       const d = getActive();
       if(d) endSyncHold(d);
@@ -4619,6 +5177,11 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const m = Math.floor(s/60);
     const sec = Math.floor(s%60).toString().padStart(2,'0');
     return m + ':' + sec;
+  }
+  function fmtDuration(s){
+    if(!isFinite(s)) return '0:00';
+    const total = Math.round(Math.max(0, s));
+    return Math.floor(total/60) + ':' + String(total%60).padStart(2,'0');
   }
 
   function buildLyricSectionsHtml(lyrics){
@@ -4661,6 +5224,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const inner = document.getElementById('read-content');
     const backdrop = document.getElementById('read-backdrop');
     const lyrics = d.lyrics || '';
+    syncPrevActiveIdx = null;
 
     if(d.cover){
       backdrop.style.backgroundImage = 'url(' + d.cover + ')';
@@ -4747,6 +5311,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
           const t = getSyncEntries(d).find(entry => entry.idx === String(idx))?.time;
           if(t && sessionAudio.el){
             sessionAudio.el.currentTime = t.start;
+            syncPlaybackDraftId = d.id;
+            sessionAudio.el.play().catch(()=>{});
           }
         });
       });
@@ -4844,6 +5410,14 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const entries = getSyncEntries(d);
     let activeIdx = null;
     entries.forEach(e=>{ if(e.time.start <= t) activeIdx = e.idx; });
+    if(activeIdx === null && entries.length){
+      const firstEntry = entries[0];
+      if(t < firstEntry.time.start && firstEntry.time.start <= 0.25) activeIdx = firstEntry.idx;
+    }
+    if(activeIdx !== null){
+      const activeEntry = entries.find(entry => entry.idx === activeIdx);
+      if(activeEntry && t >= getSyncLineEnd(d, activeEntry, entries, sessionAudio.el.duration)) activeIdx = null;
+    }
 
     // Only touch the DOM / re-scroll when the active line actually changes — doing
     // this on every timeupdate tick (many times a second) was what fought a person's
@@ -4852,6 +5426,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
       syncPrevActiveIdx = activeIdx;
       document.querySelectorAll('#read-inner .lyric-line[data-idx]').forEach(el=>{
         el.classList.toggle('active-sync', el.dataset.idx === activeIdx);
+      });
+      document.querySelectorAll('#read-inner .lyric-word.active-word, #read-inner .lyric-word.sung-word').forEach(el=>{
+        el.classList.remove('active-word', 'sung-word');
       });
       // A line's wipe overlay (see below) only makes sense while that line is active —
       // strip any leftover ones now that the active line has moved on.
@@ -4866,9 +5443,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
       const lineHasWordSync = !!(d.syncedWords && Object.keys(d.syncedWords).some(k => k.split(':')[0] === String(activeIdx)));
       if(lineHasWordSync){
         // Apple Music-style progressive word highlight, word-by-word.
+        const wordIntervals = getEffectiveWordTimes(d, activeIdx, entries, sessionAudio.el.duration);
         document.querySelectorAll('#read-inner .lyric-line[data-idx="' + activeIdx + '"] .lyric-word').forEach(wEl=>{
-          const key = wordKey(activeIdx, wEl.dataset.wordIdx);
-          const wt = normTime(d.syncedWords[key]);
+          const wt = wordIntervals.get(Number(wEl.dataset.wordIdx));
           wEl.classList.toggle('active-word', !!wt && t >= wt.start && t < wt.end);
           wEl.classList.toggle('sung-word', !!wt && t >= wt.end);
         });
@@ -4879,9 +5456,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
         const lineEl = document.querySelector('#read-inner .lyric-line[data-idx="' + activeIdx + '"]');
         if(lineEl){
           const curPos = entries.findIndex(e => e.idx === activeIdx);
-          const lineStart = entries[curPos].time.start;
-          const nextEntry = entries[curPos + 1];
-          const lineEnd = nextEntry ? nextEntry.time.start : (sessionAudio.el.duration || lineStart + 4);
+          const activeEntry = entries[curPos];
+          const lineStart = activeEntry.time.start;
+          const lineEnd = getSyncLineEnd(d, activeEntry, entries, sessionAudio.el.duration);
           const progress = lineEnd > lineStart ? Math.min(1, Math.max(0, (t - lineStart) / (lineEnd - lineStart))) : 1;
           let fill = lineEl.querySelector('.lyric-line-fill');
           if(!fill){
@@ -4896,6 +5473,16 @@ Everything saves automatically, right in this file — nothing leaves your brows
       }
     }
   }
+
+  let lyricResizeHandle = null;
+  window.addEventListener('resize', () => {
+    if(lyricResizeHandle) clearTimeout(lyricResizeHandle);
+    lyricResizeHandle = setTimeout(() => {
+      lyricResizeHandle = null;
+      syncPrevActiveIdx = null;
+      updateSyncHighlight();
+    }, 100);
+  }, { passive:true });
 
   // While synced lyrics are playing back, a wheel/touch/manual scroll on the read pane
   // suppresses auto-scroll for a couple seconds so the person can freely scroll around
@@ -5032,7 +5619,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       '<button class="footer-btn" id="open-apple-emulator-btn" style="flex:none;">🎵 Apple Music emulator</button>' +
       '<button class="footer-btn" id="open-spotify-emulator-btn" style="flex:none;">🎧 Spotify emulator</button>' +
     '</div>';
-    html += '<div class="admin-note">Opens full-screen Apple Music– or Spotify–style previews of your drafts in new tabs, for demoing/screenshots. Owner-only — they check the same sign-in as this panel.</div>';
+    html += '<div class="admin-note">Opens a full-screen music-player preview in a new tab. Emulator previews are available to every unlocked user.</div>';
     html += '</div>';
 
     html += '<div class="admin-section">';
@@ -5063,16 +5650,12 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
     const openEmulatorBtn = document.getElementById('open-apple-emulator-btn');
     if(openEmulatorBtn) openEmulatorBtn.addEventListener('click', ()=>{
-      if(!isOwner()) return;
-      syncEmulatorAccessFlag();
-      window.open('AMemulator.html', '_blank');
+      launchAppleEmulator();
     });
 
     const openSpotifyEmulatorBtn = document.getElementById('open-spotify-emulator-btn');
     if(openSpotifyEmulatorBtn) openSpotifyEmulatorBtn.addEventListener('click', ()=>{
-      if(!isOwner()) return;
-      syncEmulatorAccessFlag();
-      window.open('Semulator.html', '_blank');
+      launchSpotifyEmulator();
     });
     content.querySelectorAll('[data-admin-open]').forEach(row=>{
       row.addEventListener('click', ()=>{
@@ -5176,7 +5759,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
       '<ul class="help-tips">' +
         '<li>Click the dashed <b>+ New draft</b> note to start a fresh lyric sheet.</li>' +
         '<li>Click any existing note to open it back up in the editor, right where you left off.</li>' +
-        '<li>Every draft saves automatically in this browser as you type — no save button needed.</li>' +
+        '<li>Every draft saves on this device as you type. Sign in above to sync drafts, folders, lyrics, and audio with your account.</li>' +
       '</ul></div>';
 
     html += '<div class="help-section">' +
@@ -5197,9 +5780,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
     html += '<div class="help-section">' +
       '<div class="help-section-title"><span class="help-section-icon">⇄</span>Moving drafts between devices</div>' +
       '<ul class="help-tips">' +
-        '<li>Use <b>Send</b> in the sidebar to download all your drafts as one transfer file.</li>' +
-        '<li>Use <b>Receive</b> on another device to load that file in — existing drafts there are left alone unless the incoming copy is newer.</li>' +
-        '<li><b>Import song package</b> loads a single song exported from a draft (lyrics + sync timing + its audio, if it was included).</li>' +
+        '<li>Use <b>Send</b> in the sidebar to download your drafts, folders, and saved audio as one transfer file.</li>' +
+        '<li>Use <b>Receive</b> on another device to merge that file with its drafts and folders.</li>' +
+        '<li><b>Import song package</b> loads one song with its lyrics, line and word timings, folder, and audio when included.</li>' +
       '</ul></div>';
 
     if(isOwner()){
@@ -5278,9 +5861,14 @@ Everything saves automatically, right in this file — nothing leaves your brows
     renderMenu();
   });
   document.getElementById('new-collection-btn').addEventListener('click', createCollection);
+  document.getElementById('launch-apple-emulator-btn').addEventListener('click', launchAppleEmulator);
+  document.getElementById('launch-spotify-emulator-btn').addEventListener('click', launchSpotifyEmulator);
 
   document.querySelectorAll('.mode-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
+      flushPendingSave();
+      const current = getActive();
+      if(mode === 'sync' && b.dataset.mode !== 'sync' && syncHold && current && String(sessionAudio.draftId || '') === String(current.id)) endSyncHold(current);
       mode = b.dataset.mode;
       renderMain();
     });
@@ -5322,12 +5910,14 @@ Everything saves automatically, right in this file — nothing leaves your brows
   hintWrap.className = 'tag-hint';
   hintWrap.id = 'tag-hint-bar';
   hintWrap.innerHTML = commonTags.map(t=>'<span class="tag-chip">'+t+'</span>').join('') +
-    '<span style="flex:1"></span>' +
-    '<span id="exception-chips" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></span>' +
-    '<button class="fix-btn" id="add-exception-btn" style="border-color:var(--ink-faint); color:var(--ink-dim);" title="Protect a word (like a name) from being auto-corrected">+ Exception</button>' +
-    '<button class="fix-btn" id="fix-format-btn" title="Fix spelling in the lyric text and add a question mark where clearly missing — leaves anything in [brackets] untouched and never adds a period">✓ Fix formatting</button>' +
-    '<button class="undo-fix-btn" id="undo-fix-btn" style="display:none;">Undo</button>' +
-    '<button class="fix-btn helper-toggle-btn" id="toggle-helper-btn" title="Open rhyme, phrase-rhyme, near-rhyme and synonym suggestions">📝 Word helper</button>';
+    '<span class="tag-spacer"></span>' +
+    '<div class="writing-tool-group">' +
+      '<span id="exception-chips"></span>' +
+      '<button class="fix-btn" id="add-exception-btn" type="button" title="Protect a word, name, or special spelling from auto-correction">+ Exception</button>' +
+      '<button class="fix-btn" id="fix-format-btn" type="button" title="Fix spelling and clear formatting while preserving section tags">✓ Fix formatting</button>' +
+      '<button class="undo-fix-btn" id="undo-fix-btn" type="button" style="display:none;">Undo</button>' +
+      '<button class="fix-btn helper-toggle-btn" id="toggle-helper-btn" type="button" title="Open rhyme, phrase-rhyme, near-rhyme and synonym suggestions">✎ Word helper</button>' +
+    '</div>';
   document.getElementById('canvas-wrap').after(hintWrap);
   hintWrap.querySelectorAll('.tag-chip').forEach(chip=>{
     chip.addEventListener('click', ()=>{
@@ -5350,12 +5940,17 @@ Everything saves automatically, right in this file — nothing leaves your brows
   const COLLECTIONS_KEY = 'manuscript_collections_v1';
   const COLLECTION_COLLAPSED_KEY = 'manuscript_collection_collapsed_v1';
   let collections = [];
+  let collectionsUpdated = Number(safeLS.getItem(COLLECTIONS_UPDATED_KEY)) || 0;
   try{
     collections = JSON.parse(safeLS.getItem(COLLECTIONS_KEY) || '[]');
     if(!Array.isArray(collections)) collections = [];
   }catch(e){ collections = []; }
 
   function saveCollections(skipCloudPush){
+    if(!skipCloudPush){
+      collectionsUpdated = Math.max(Date.now(), collectionsUpdated + 1);
+    }
+    safeLS.setItem(COLLECTIONS_UPDATED_KEY, String(collectionsUpdated));
     safeLS.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
     if(!skipCloudPush && account.signedIn) pushSettingsToCloud();
   }
@@ -5712,8 +6307,10 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // ---------- correction exceptions (protect names/words from auto-correction) ----------
   let correctionExceptions = [];
   try{
-    correctionExceptions = JSON.parse(safeLS.getItem(EXCEPTIONS_KEY) || '[]');
-    if(!Array.isArray(correctionExceptions)) correctionExceptions = [];
+    const savedExceptions = JSON.parse(safeLS.getItem(EXCEPTIONS_KEY) || '[]');
+    correctionExceptions = Array.isArray(savedExceptions)
+      ? savedExceptions.map(w=>String(w || '').trim()).filter(Boolean)
+      : [];
   }catch(e){ correctionExceptions = []; }
 
   function saveExceptions(skipCloudPush){
@@ -5742,10 +6339,22 @@ Everything saves automatically, right in this file — nothing leaves your brows
   }
   renderExceptionChips();
 
-  document.getElementById('add-exception-btn').addEventListener('click', ()=>{
-    const input = prompt('Word(s) to never auto-correct (e.g. a name). Separate multiple with commas:');
-    if(!input) return;
-    const words = input.split(',').map(w=>w.trim()).filter(Boolean);
+  const exceptionModal = document.getElementById('exception-modal');
+  const exceptionWordInput = document.getElementById('exception-word-input');
+  function openExceptionModal(){
+    exceptionWordInput.value = '';
+    exceptionModal.classList.add('open');
+    exceptionModal.setAttribute('aria-hidden', 'false');
+    setTimeout(()=>exceptionWordInput.focus(), 30);
+  }
+  function closeExceptionModal(){
+    exceptionModal.classList.remove('open');
+    exceptionModal.setAttribute('aria-hidden', 'true');
+    document.getElementById('add-exception-btn').focus();
+  }
+  function saveExceptionWords(){
+    const words = exceptionWordInput.value.split(',').map(w=>w.trim()).filter(Boolean);
+    if(!words.length){ exceptionWordInput.focus(); return; }
     words.forEach(w=>{
       if(!correctionExceptions.some(existing => existing.toLowerCase() === w.toLowerCase())){
         correctionExceptions.push(w);
@@ -5753,6 +6362,18 @@ Everything saves automatically, right in this file — nothing leaves your brows
     });
     saveExceptions();
     renderExceptionChips();
+    closeExceptionModal();
+  }
+  document.getElementById('add-exception-btn').addEventListener('click', openExceptionModal);
+  document.getElementById('exception-cancel-btn').addEventListener('click', closeExceptionModal);
+  document.getElementById('exception-modal-backdrop').addEventListener('click', closeExceptionModal);
+  document.getElementById('exception-save-btn').addEventListener('click', saveExceptionWords);
+  exceptionWordInput.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){ e.preventDefault(); saveExceptionWords(); }
+    if(e.key === 'Escape'){ e.preventDefault(); closeExceptionModal(); }
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && exceptionModal.classList.contains('open')) closeExceptionModal();
   });
 
   // ---------- writing helper: rhymes / phrase-rhymes / synonyms / syllable counts ----------
@@ -5760,6 +6381,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
   let showSyllables = safeLS.getItem(SYLLABLE_TOGGLE_KEY) === 'true';
   let helperTab = 'rhyme';
   let helperFetchToken = 0;
+  let helperInsertionRange = null;
 
   // Rough English syllable estimator — good enough for meter-matching at a glance,
   // not phonetically perfect (no dictionary lookup is used, so it stays fully offline
@@ -5789,14 +6411,16 @@ Everything saves automatically, right in this file — nothing leaves your brows
     updateGutter();
   });
 
-  function toggleHelperPanel(forceOpen){
+  function toggleHelperPanel(forceOpen, focusSearch){
     const panel = document.getElementById('helper-panel');
     const btn = document.getElementById('toggle-helper-btn');
     const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
     panel.classList.toggle('open', open);
     if(btn) btn.classList.toggle('active', open);
+    if(open && focusSearch !== false) document.getElementById('helper-word-input').focus({ preventScroll:true });
   }
   document.getElementById('toggle-helper-btn').addEventListener('click', ()=> toggleHelperPanel());
+  document.getElementById('helper-close-btn').addEventListener('click', ()=> toggleHelperPanel(false));
 
   document.querySelectorAll('.helper-tab').forEach(tab=>{
     tab.addEventListener('click', ()=>{
@@ -5821,12 +6445,21 @@ Everything saves automatically, right in this file — nothing leaves your brows
   });
 
   // Double-clicking a word in the lyric textarea sends it straight to the helper panel
-  document.getElementById('lyrics-input').addEventListener('dblclick', function(){
+  const lyricsEditor = document.getElementById('lyrics-input');
+  function rememberHelperInsertionRange(){
+    if(!lyricsEditor) return;
+    helperInsertionRange = { start: lyricsEditor.selectionStart, end: lyricsEditor.selectionEnd };
+  }
+  lyricsEditor.addEventListener('select', rememberHelperInsertionRange);
+  lyricsEditor.addEventListener('keyup', rememberHelperInsertionRange);
+  lyricsEditor.addEventListener('mouseup', rememberHelperInsertionRange);
+  lyricsEditor.addEventListener('dblclick', function(){
     const start = this.selectionStart, end = this.selectionEnd;
     const selected = this.value.slice(start, end).trim();
-    const word = selected.replace(/[^A-Za-z']/g, '');
+    const word = selected.replace(/[^\p{L}\p{M}'’\-]/gu, '');
     if(!word) return;
-    toggleHelperPanel(true);
+    helperInsertionRange = { start, end };
+    toggleHelperPanel(true, false);
     document.getElementById('helper-word-input').value = word;
     lookupWord(word);
   });
@@ -5857,8 +6490,8 @@ Everything saves automatically, right in this file — nothing leaves your brows
         results.innerHTML = '<div class="helper-empty">No suggestions found for "' + escapeHtml(word) + '".</div>';
         return;
       }
-      results.innerHTML = data.map(item =>
-        '<span class="helper-word-chip" data-word="' + escapeHtml(item.word) + '">' + escapeHtml(item.word) + '</span>'
+      results.innerHTML = data.filter(item=>item && typeof item.word === 'string').map(item =>
+        '<button type="button" class="helper-word-chip" data-word="' + escapeHtml(item.word) + '">' + escapeHtml(item.word) + '</button>'
       ).join('');
       results.querySelectorAll('.helper-word-chip').forEach(chip=>{
         chip.addEventListener('click', ()=> insertWordAtCursor(chip.dataset.word));
@@ -5873,14 +6506,24 @@ Everything saves automatically, right in this file — nothing leaves your brows
   // (e.g. the word just double-clicked) if there is one, otherwise inserts at the cursor.
   function insertWordAtCursor(word){
     const ta = document.getElementById('lyrics-input');
-    ta.focus();
-    const start = ta.selectionStart, end = ta.selectionEnd;
+    const range = helperInsertionRange || { start: ta.selectionStart, end: ta.selectionEnd };
+    const start = Math.max(0, Math.min(range.start, ta.value.length));
+    const end = Math.max(start, Math.min(range.end, ta.value.length));
     const before = ta.value.slice(0, start);
     const after = ta.value.slice(end);
-    ta.value = before + word + after;
-    const newPos = before.length + word.length;
+    const hasSelection = end > start;
+    const needsSpaceBefore = before && !/\s$/.test(before) && !/[([{—-]$/.test(before);
+    const needsSpaceAfter = after && !/^\s/.test(after) && !/^[.,!?;:)}\]]/.test(after);
+    const insert = hasSelection ? word :
+      (needsSpaceBefore ? ' ' : '') + word + (needsSpaceAfter ? ' ' : '');
+    ta.value = before + insert + after;
+    const newPos = before.length + insert.length;
+    helperInsertionRange = { start:newPos, end:newPos };
+    ta.focus({ preventScroll:true });
     ta.setSelectionRange(newPos, newPos);
+    helperInsertionRange = { start:newPos, end:newPos };
     updateGutter();
+    ta.dispatchEvent(new Event('input', { bubbles:true }));
     scheduleSave();
   }
 
@@ -6130,6 +6773,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
         record = { blob: sessionAudio.file, fileName: sessionAudio.fileName || sessionAudio.file.name || 'audio' };
       }else{
         record = await loadAudioBlob(draft.id);
+        if(!record && account.signedIn && draft.audioCloud) record = await downloadAudioFromCloud(draft);
       }
       if(!record || !record.blob) continue;
       try{
@@ -6149,8 +6793,11 @@ Everything saves automatically, right in this file — nothing leaves your brows
     flushPendingSave();
     const transfer = {
       kind: 'manuscript-transfer',
-      version: 2,
+      version: 3,
       drafts,
+      collections,
+      collectionsUpdated,
+      collapsedCollections:Array.from(collapsedCollectionIds),
       audio: await buildTransferAudio(),
       exportedAt: Date.now()
     };
@@ -6179,7 +6826,12 @@ Everything saves automatically, right in this file — nothing leaves your brows
 
         let added = 0, updated = 0;
         imported.forEach(inc=>{
+          if(!inc || typeof inc !== 'object') return;
           if(!inc.id) inc.id = uid();
+          inc.id = String(inc.id);
+          inc.collectionId = inc.collectionId ? String(inc.collectionId) : null;
+          inc.syncedTimes = inc.syncedTimes && typeof inc.syncedTimes === 'object' ? inc.syncedTimes : {};
+          inc.syncedWords = inc.syncedWords && typeof inc.syncedWords === 'object' ? inc.syncedWords : {};
           const existing = drafts.find(x=>x.id===inc.id);
           if(!existing){
             drafts.push(inc);
@@ -6189,14 +6841,34 @@ Everything saves automatically, right in this file — nothing leaves your brows
             updated++;
           }
         });
+        if(Array.isArray(payload.collections)){
+          const byId = new Map(collections.map(col=>[String(col.id), col]));
+          payload.collections.forEach(col=>{
+            if(!col || !col.id) return;
+            const id = String(col.id);
+            const current = byId.get(id);
+            if(!current || Number(col.updated || col.created) > Number(current.updated || current.created)) byId.set(id, { ...col, id });
+          });
+          collections = Array.from(byId.values());
+          if(Number(payload.collectionsUpdated) > collectionsUpdated) collectionsUpdated = Number(payload.collectionsUpdated);
+          else collectionsUpdated = Math.max(Date.now(), collectionsUpdated + 1);
+          saveCollections();
+        }
+        if(Array.isArray(payload.collapsedCollections)){
+          collapsedCollectionIds = new Set(payload.collapsedCollections.map(String));
+          saveCollapsedCollections();
+        }
         persist();
         Promise.all(importedAudio.map(async entry=>{
-          if(!entry || !entry.draftId || !entry.data || !drafts.some(d=>d.id===entry.draftId)) return;
+          if(!entry || !entry.draftId || !entry.data || !drafts.some(d=>String(d.id)===String(entry.draftId))) return;
           try{
             const response = await fetch(entry.data);
             const blob = await response.blob();
             const audioFile = new File([blob], entry.fileName || 'audio', {type: blob.type});
-            await saveAudioBlob(entry.draftId, audioFile, audioFile.name);
+            const savedAt = Date.now();
+            const draftId = String(entry.draftId);
+            await saveAudioBlob(draftId, audioFile, audioFile.name, savedAt);
+            if(account.signedIn) await uploadAudioToCloud(draftId, audioFile, audioFile.name, savedAt);
           }catch(err){
             console.warn('Could not restore audio for draft ' + entry.draftId + ':', err);
           }
@@ -6223,16 +6895,19 @@ Everything saves automatically, right in this file — nothing leaves your brows
   }
 
   async function exportSongPackage(d){
-    const hasAudio = sessionAudio.draftId === d.id && sessionAudio.file;
+    let audioRecord = sessionAudio.draftId === d.id && sessionAudio.file
+      ? { blob:sessionAudio.file, fileName:sessionAudio.fileName || sessionAudio.file.name || 'audio' }
+      : await loadAudioBlob(d.id);
+    if(!audioRecord && account.signedIn && d.audioCloud) audioRecord = await downloadAudioFromCloud(d);
     let audioData = null, audioName = null;
-    if(hasAudio){
+    if(audioRecord && audioRecord.blob){
       try{
-        audioData = await fileToBase64(sessionAudio.file);
-        audioName = sessionAudio.fileName || sessionAudio.file.name || 'audio';
+        audioData = await fileToBase64(audioRecord.blob);
+        audioName = audioRecord.fileName || 'audio';
       }catch(e){
         alert('Could not read the audio file — exporting lyrics and sync only.');
       }
-    } else if(d.syncedTimes && Object.keys(d.syncedTimes).length){
+    } else if((d.syncedTimes && Object.keys(d.syncedTimes).length) || (d.syncedWords && Object.keys(d.syncedWords).length)){
       // has sync data but the audio isn't loaded this session
       const proceed = confirm('This draft has synced timestamps, but its audio isn\'t loaded right now — open Write mode and wait a moment for it to auto-load (or re-upload it) if you want the audio bundled in. Export lyrics + sync without audio instead?');
       if(!proceed) return;
@@ -6246,6 +6921,9 @@ Everything saves automatically, right in this file — nothing leaves your brows
       lyrics: d.lyrics || '',
       cover: d.cover || null,
       syncedTimes: d.syncedTimes || {},
+      syncedWords: d.syncedWords || {},
+      collectionId:d.collectionId || null,
+      collection:(collections.find(col=>String(col.id)===String(d.collectionId)) || null),
       audio: audioData,
       audioName: audioName,
       exportedAt: Date.now()
@@ -6279,35 +6957,56 @@ Everything saves automatically, right in this file — nothing leaves your brows
         lyrics: pkg.lyrics || '',
         cover: pkg.cover || null,
         syncedTimes: pkg.syncedTimes || {},
+        syncedWords: pkg.syncedWords || {},
+        collectionId:pkg.collectionId || null,
         created: Date.now(),
         updated: Date.now()
       };
+      if(pkg.collection && pkg.collection.id && !collections.some(col=>String(col.id)===String(pkg.collection.id))){
+        collections.push({ ...pkg.collection, id:String(pkg.collection.id) });
+        collectionsUpdated = Math.max(Date.now(), collectionsUpdated + 1);
+        saveCollections();
+      }
+      flushPendingSave();
+      resetSyncCursorsForDraftSwitch(d.id);
+      if(sessionAudio.el){
+        saveAudioPosition(sessionAudio.draftId, sessionAudio.el);
+        sessionAudio.el.pause();
+      }
       drafts.unshift(d);
       activeId = d.id;
       screen = 'editor';
       persist();
+      renderAll();
 
       if(pkg.audio){
-        fetch(pkg.audio).then(res=>res.blob()).then(blob=>{
+        fetch(pkg.audio).then(res=>res.blob()).then(async blob=>{
           const audioFile = new File([blob], pkg.audioName || 'audio', {type: blob.type});
-          if(sessionAudio.url) URL.revokeObjectURL(sessionAudio.url);
-          const url = URL.createObjectURL(audioFile);
-          const el = new Audio(url);
-          sessionAudio = { draftId: d.id, url, el, file: audioFile, fileName: audioFile.name, persisted: false };
-          wireAudioElement(el);
-          audioLoadToken++;
-          audioLoadingDraftId = null;
+          const audioSavedAt = Date.now();
+          const localAudioSaved = await saveAudioBlob(d.id, audioFile, audioFile.name, audioSavedAt);
+          if(account.signedIn){
+            uploadAudioToCloud(d.id, audioFile, audioFile.name, audioSavedAt).then(saved=>{
+              if(String(sessionAudio.draftId || '') === String(d.id)){
+                sessionAudio.cloudPersisted = saved;
+                if(getActive() && String(getActive().id) === String(d.id)) renderMain();
+              }
+            });
+          }
           audioMissingDraftIds.delete(d.id);
-          saveAudioBlob(d.id, audioFile, audioFile.name).then(ok=>{
-            sessionAudio.persisted = ok;
-            if(getActive() && getActive().id === d.id) renderMain();
-          });
-          renderAll();
+          if(getActive() && String(getActive().id) === String(d.id)){
+            audioLoadToken++;
+            audioLoadingDraftId = null;
+            if(sessionAudio.el) sessionAudio.el.pause();
+            if(sessionAudio.url) URL.revokeObjectURL(sessionAudio.url);
+            const url = URL.createObjectURL(audioFile);
+            const el = new Audio(url);
+            sessionAudio = { draftId: d.id, url, el, file: audioFile, fileName: audioFile.name, persisted: localAudioSaved, cloudPersisted:false };
+            wireAudioElement(el);
+            renderMain();
+          }
         }).catch(()=>{
-          renderAll();
+          if(getActive() && String(getActive().id) === String(d.id)) renderMain();
         });
-      } else {
-        renderAll();
       }
     };
     reader.readAsText(file);
@@ -6328,6 +7027,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     if(!confirm('Lock the app? You\'ll need the password again to get back in on this device.')) return;
     flushPendingSave();
     unlockFlagState.value = false;
+    syncEmulatorAccessFlag();
     const lockScreen = document.getElementById('lock-screen');
     lockScreen.classList.remove('hidden', 'fading');
     document.getElementById('lock-input').value = '';
@@ -6466,6 +7166,7 @@ Everything saves automatically, right in this file — nothing leaves your brows
     const matches = entered === APP_PASSWORD || entered.toUpperCase() === APP_PASSWORD.toUpperCase();
     if(matches){
       unlockFlagState.value = true;
+      syncEmulatorAccessFlag();
       lockScreen.classList.add('fading');
       lockError.textContent = '';
       setTimeout(()=>{
