@@ -2032,7 +2032,7 @@
           }
           if((draft.updated || 0) > (existing.updated || 0)){
             existing.updated = draft.updated || 0;
-            existing.cover = draft.cover || existing.cover;
+            existing.cover = releaseCollection?.cover || draft.cover || existing.cover;
             existing.playIdx = idx;
           }
         } else {
@@ -2064,7 +2064,7 @@
           existing.playIdx = idx;
         }
       } else {
-        albumMap.set(key, { key, collectionId:releaseCollection?.id || null, type:releaseCollection?.type || (draft.album ? 'album' : 'single'), label: album, sublabel: artist, count: 1, draftIds:[String(draft.id)], cover: draft.cover || '', updated: draft.updated || 0, playIdx: idx });
+        albumMap.set(key, { key, collectionId:releaseCollection?.id || null, type:releaseCollection?.type || (draft.album ? 'album' : 'single'), label: album, sublabel: artist, count: 1, draftIds:[String(draft.id)], cover: releaseCollection?.cover || draft.cover || '', updated: draft.updated || 0, playIdx: idx });
       }
     });
     const entries = Array.from(albumMap.values()).map(entry => {
@@ -2086,7 +2086,7 @@
           count: members.length,
           playIdx: drafts.indexOf(first),
           id: collection.id,
-          cover: first.cover || '',
+          cover: collection.cover || first.cover || '',
           kind:'collection',
           draftIds:members.map(d => String(d.id))
         } : null;

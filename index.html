@@ -1161,16 +1161,28 @@
     margin-bottom: 40px;
     transition: translate .2s cubic-bezier(.2,.75,.25,1), opacity .18s ease;
   }
+  .collection-section.is-expanding{ animation:collectionFolderReveal .32s cubic-bezier(.2,.75,.25,1) both; }
+  @keyframes collectionFolderReveal{ from{ opacity:0; translate:0 -7px; } to{ opacity:1; translate:0 0; } }
   .collection-section:last-child{ margin-bottom: 0; }
   .collection-header{
     display:flex;
-    align-items:baseline;
+    align-items:center;
     gap:10px;
     margin-bottom: 18px;
     padding-bottom: 10px;
     border-bottom: 1px dashed var(--line);
   }
   .collection-section.collapsed .collection-header{ margin-bottom: 8px; }
+  .collection-cover-thumb{
+    width:42px; height:42px; display:grid; place-items:center; flex:0 0 42px;
+    overflow:hidden; border:1px solid rgba(244,238,224,.16); border-radius:10px;
+    color:var(--gold); font-size:18px;
+    background:linear-gradient(145deg,rgba(163,173,158,.18),rgba(244,238,224,.04));
+  }
+  .collection-cover-thumb img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .collection-heading-copy{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+  .collection-heading-copy .collection-name{ overflow-wrap:anywhere; }
+  .collection-header .collection-actions{ align-self:center; }
   .collection-section.collapsed .note-grid{ display:none; }
   .collection-header[draggable="true"]{ cursor: grab; }
   .collection-header[draggable="true"]:active{ cursor: grabbing; }
@@ -1249,8 +1261,16 @@
     transition: all .15s ease;
   }
   .collection-action-btn:hover{ border-color: var(--gold-dim); color: var(--gold); }
+  .collection-action-btn:disabled{ opacity:.55; cursor:wait; }
   .collection-action-btn.folder-open{ color: var(--teal); border-color: var(--teal); }
   .folder-toolbar{ display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+  .folder-toolbar-art{ width:56px; height:56px; flex:0 0 56px; border-radius:12px; overflow:hidden; display:grid; place-items:center; color:var(--gold); font-size:22px; border:1px solid var(--line); background:linear-gradient(145deg,rgba(163,173,158,.18),rgba(244,238,224,.04)); }
+  .folder-toolbar-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .folder-toolbar-copy{ min-width:0; flex:1; }
+  .folder-toolbar-subtitle{ margin-top:4px; color:var(--ink-faint); font:10px var(--mono); }
+  .folder-toolbar-actions{ display:flex; gap:7px; margin-left:auto; }
+  .folder-toolbar-action{ border:1px solid var(--line); border-radius:18px; background:none; color:var(--ink-dim); padding:7px 10px; font:10px var(--mono); cursor:pointer; white-space:nowrap; }
+  .folder-toolbar-action:hover{ border-color:var(--gold-dim); color:var(--gold); }
   .folder-back-btn{
     background:none; border:1px solid var(--line); color:var(--ink-dim);
     font-family:var(--mono); font-size:11px; padding:7px 10px;
@@ -1264,6 +1284,16 @@
     display:grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 26px;
+  }
+  .collection-section .note-grid.folder-panel-animating{ overflow:hidden; will-change:height,opacity; }
+  @media (max-width:600px){
+    .collection-header{ flex-wrap:wrap; }
+    .collection-heading-copy{ flex:1 1 auto; }
+    .collection-actions{ flex:1 0 100%; margin-left:0; justify-content:flex-end; }
+    .folder-toolbar{ gap:9px; flex-wrap:wrap; }
+    .folder-toolbar-art{ width:48px; height:48px; flex-basis:48px; }
+    .folder-toolbar-copy{ flex:1 1 calc(100% - 80px); }
+    .folder-toolbar-actions{ width:100%; margin-left:57px; }
   }
   .collection-empty{
     font-family: var(--mono);
@@ -1370,7 +1400,9 @@
   }
   .collection-modal-panel{
     position:relative; z-index:1;
-    width:100%; max-width: 360px;
+    width:100%; max-width: 420px;
+    max-height: min(90vh, 720px);
+    overflow:auto;
     background: linear-gradient(180deg, var(--bg-raised), var(--bg));
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -1422,6 +1454,24 @@
   }
   .collection-type-chip:hover{ border-color: var(--gold-dim); color: var(--gold); }
   .collection-type-chip.active{ border-color: var(--gold); color: var(--gold); background: rgba(244,238,224,0.08); }
+  .collection-cover-picker{ display:flex; align-items:center; gap:14px; margin:0 0 18px; }
+  .collection-cover-preview{
+    width:76px; height:76px; flex:0 0 76px; display:grid; place-items:center;
+    overflow:hidden; border:1px solid var(--line-strong); border-radius:12px;
+    color:var(--gold); font-size:26px;
+    background:linear-gradient(145deg,rgba(163,173,158,.18),rgba(244,238,224,.04));
+    box-shadow:0 8px 22px rgba(0,0,0,.22);
+  }
+  .collection-cover-preview img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .collection-cover-controls{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+  .collection-cover-controls .collection-cover-label{ width:100%; margin:0 0 2px; }
+  .collection-cover-btn{
+    font-family:var(--sans); font-size:11px; padding:7px 10px; border:1px solid var(--line);
+    border-radius:16px; background:none; color:var(--ink-dim); cursor:pointer;
+  }
+  .collection-cover-btn:hover{ border-color:var(--gold-dim); color:var(--gold); }
+  .collection-cover-hint{ color:var(--ink-faint); font-family:var(--mono); font-size:9px; line-height:1.5; }
+  #collection-cover-input{ display:none; }
   .collection-modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
   .collection-modal-cancel, .collection-modal-save{
     font-family: var(--sans);
@@ -2630,6 +2680,16 @@
     <div class="collection-modal-title" id="collection-modal-title">New collection</div>
     <label class="collection-modal-label" for="collection-name-input">Name</label>
     <input type="text" id="collection-name-input" placeholder='e.g. "Heat Mirage EP", "Summer demos"' maxlength="80">
+    <div class="collection-cover-picker">
+      <div class="collection-cover-preview" id="collection-cover-preview" aria-label="Collection artwork preview">▰</div>
+      <div class="collection-cover-controls">
+        <label class="collection-modal-label collection-cover-label" for="collection-cover-input">Folder photo / album artwork</label>
+        <button type="button" class="collection-cover-btn" id="collection-cover-choose-btn">Choose image</button>
+        <button type="button" class="collection-cover-btn" id="collection-cover-remove-btn">Remove</button>
+        <input type="file" id="collection-cover-input" accept="image/*">
+        <span class="collection-cover-hint">Square artwork displays in Manuscript and the Apple Music emulator.</span>
+      </div>
+    </div>
     <label class="collection-modal-label">Type</label>
     <div class="collection-type-row">
       <button class="collection-type-chip" data-type="playlist">Playlist</button>
@@ -4080,25 +4140,31 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
   }
 
   function renderCollectionSectionHtml(col, colDrafts){
-    const collapsed = collapsedCollectionIds.has(col.id);
+    const collapsed = collapsedCollectionIds.has(String(col.id));
+    const safeId = escapeHtml(col.id);
+    const coverHtml = col.cover
+      ? '<img src="' + escapeHtml(col.cover) + '" alt="">'
+      : '<span aria-hidden="true">▰</span>';
     const actionsHtml =
       '<div class="collection-actions">' +
-        '<button class="collection-action-btn" data-col-toggle="' + col.id + '" title="' + (collapsed ? 'Expand folder' : 'Collapse folder') + '">' + (collapsed ? '▸' : '▾') + '</button>' +
-        '<button class="collection-action-btn" data-col-up="' + col.id + '" title="Move section up">↑</button>' +
-        '<button class="collection-action-btn" data-col-down="' + col.id + '" title="Move section down">↓</button>' +
-        '<button class="collection-action-btn folder-open" data-col-open="' + col.id + '" title="Open folder">↗</button>' +
-        '<button class="collection-action-btn" data-col-rename="' + col.id + '" title="Rename">✎</button>' +
-        '<button class="collection-action-btn" data-col-delete="' + col.id + '" title="Delete collection (tracks move back to Unsorted)">×</button>' +
+        '<button class="collection-action-btn" data-col-toggle="' + safeId + '" aria-expanded="' + (!collapsed) + '" title="' + (collapsed ? 'Expand folder' : 'Collapse folder') + '">' + (collapsed ? '▸' : '▾') + '</button>' +
+        '<button class="collection-action-btn" data-col-up="' + safeId + '" title="Move section up">↑</button>' +
+        '<button class="collection-action-btn" data-col-down="' + safeId + '" title="Move section down">↓</button>' +
+        '<button class="collection-action-btn folder-open" data-col-open="' + safeId + '" title="Open folder">↗</button>' +
+        '<button class="collection-action-btn" data-col-export="' + safeId + '" title="Download this collection">⇩</button>' +
+        '<button class="collection-action-btn" data-col-rename="' + safeId + '" title="Edit name, type, and artwork">✎</button>' +
+        '<button class="collection-action-btn" data-col-delete="' + safeId + '" title="Delete collection (tracks move back to Unsorted)">×</button>' +
       '</div>';
     const bodyHtml = colDrafts.length
       ? colDrafts.map(d => renderNoteCardHtml(d, true)).join('')
       : '<div class="collection-empty">No tracks here yet — tap a card\'s 📂 tag to move one in, or drag a card here.</div>';
-    return '<div class="collection-section' + (collapsed ? ' collapsed' : '') + '" data-collection="' + col.id + '">' +
-      '<div class="collection-header" draggable="true" data-collection-drag="' + col.id + '">' +
+    return '<div class="collection-section' + (collapsed ? ' collapsed' : '') + (col.cover ? ' has-cover' : '') + '" data-collection="' + safeId + '">' +
+      '<div class="collection-header" draggable="true" data-collection-drag="' + safeId + '">' +
         '<span class="collection-drag-handle" title="Drag to reorder collections">⠿</span>' +
-        '<span class="collection-name">' + escapeHtml(col.name) + '</span>' +
+        '<span class="collection-cover-thumb" aria-hidden="true">' + coverHtml + '</span>' +
+        '<span class="collection-heading-copy"><span class="collection-name">' + escapeHtml(col.name) + '</span>' +
         '<span class="collection-type-badge">' + collectionTypeLabel(col.type) + '</span>' +
-        '<span class="collection-count">(' + colDrafts.length + ')</span>' + actionsHtml +
+        '<span class="collection-count">(' + colDrafts.length + ')</span></span>' + actionsHtml +
       '</div>' +
       '<div class="note-grid">' + bodyHtml + '</div>' +
     '</div>';
@@ -4128,10 +4194,18 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     if(openCollection){
       grid.classList.add('folder-view');
       const folderDrafts = sortDraftsForSection(activeDrafts.filter(d=>String(d.collectionId)===String(openCollection.id)));
+      const folderCover = openCollection.cover
+        ? '<img src="' + escapeHtml(openCollection.cover) + '" alt="">'
+        : '<span aria-hidden="true">▰</span>';
       grid.innerHTML = '<div class="folder-toolbar">' +
         '<button class="folder-back-btn" id="folder-back-btn">← All folders</button>' +
-        '<div class="folder-toolbar-title">' + escapeHtml(openCollection.name) + '</div>' +
+        '<div class="folder-toolbar-art" aria-hidden="true">' + folderCover + '</div>' +
+        '<div class="folder-toolbar-copy"><div class="folder-toolbar-title">' + escapeHtml(openCollection.name) + '</div>' +
+        '<div class="folder-toolbar-subtitle">' + escapeHtml(collectionTypeLabel(openCollection.type)) + ' · ' + folderDrafts.length + (folderDrafts.length === 1 ? ' track' : ' tracks') + '</div></div>' +
+        '<div class="folder-toolbar-actions"><button type="button" class="folder-toolbar-action" id="folder-edit-btn">Edit details</button><button type="button" class="folder-toolbar-action" id="folder-export-btn">Download collection</button></div>' +
       '</div>' + renderCollectionSectionHtml(openCollection, folderDrafts);
+      const openedSection = grid.querySelector('.collection-section[data-collection]');
+      if(openedSection) openedSection.classList.add('is-expanding');
     } else if(showingScrapped){
       const sorted = sortDraftsForSection(scrappedDrafts);
       grid.innerHTML = sorted.length
@@ -4197,7 +4271,10 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
       el.addEventListener('click', (e)=>{ e.stopPropagation(); moveCollection(el.dataset.colUp, -1); });
     });
     grid.querySelectorAll('[data-col-toggle]').forEach(el=>{
-      el.addEventListener('click', (e)=>{ e.stopPropagation(); toggleCollectionCollapsed(el.dataset.colToggle); });
+      el.addEventListener('click', (e)=>{ e.stopPropagation(); toggleCollectionCollapsed(el.dataset.colToggle, el); });
+    });
+    grid.querySelectorAll('[data-col-export]').forEach(el=>{
+      el.addEventListener('click', (e)=>{ e.stopPropagation(); exportCollectionPackage(el.dataset.colExport); });
     });
     grid.querySelectorAll('[data-col-open]').forEach(el=>{
       el.addEventListener('click', (e)=>{ e.stopPropagation(); openCollectionId = el.dataset.colOpen; renderMenu(); });
@@ -4234,6 +4311,10 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     if(!showingScrapped && !openCollection) wireDragAndDrop(grid);
     const folderBackBtn = document.getElementById('folder-back-btn');
     if(folderBackBtn) folderBackBtn.addEventListener('click', ()=>{ openCollectionId = null; renderMenu(); });
+    const folderEditBtn = document.getElementById('folder-edit-btn');
+    if(folderEditBtn && openCollection) folderEditBtn.addEventListener('click', ()=>openCollectionModal({ mode:'edit', collection:openCollection }));
+    const folderExportBtn = document.getElementById('folder-export-btn');
+    if(folderExportBtn && openCollection) folderExportBtn.addEventListener('click', ()=>exportCollectionPackage(openCollection.id));
   }
 
   // Sets (or toggles, when `scrapped` is left undefined) a draft's scrapped state.
@@ -6003,11 +6084,38 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
   function saveCollapsedCollections(){
     safeLS.setItem(COLLECTION_COLLAPSED_KEY, JSON.stringify(Array.from(collapsedCollectionIds)));
   }
-  function toggleCollectionCollapsed(id){
-    if(collapsedCollectionIds.has(id)) collapsedCollectionIds.delete(id);
-    else collapsedCollectionIds.add(id);
+  function toggleCollectionCollapsed(id, trigger){
+    const key = String(id);
+    const section = Array.from(document.querySelectorAll('.collection-section[data-collection]')).find(el=>el.dataset.collection===key);
+    const panel = section && section.querySelector(':scope > .note-grid');
+    const collapse = !collapsedCollectionIds.has(key);
+    if(collapse) collapsedCollectionIds.add(key);
+    else collapsedCollectionIds.delete(key);
+    if(trigger){
+      trigger.setAttribute('aria-expanded', String(!collapse));
+      trigger.title = collapse ? 'Expand folder' : 'Collapse folder';
+      trigger.textContent = collapse ? '▸' : '▾';
+      trigger.disabled = true;
+    }
     saveCollapsedCollections();
-    renderMenu();
+    if(!section || !panel){ renderMenu(); return; }
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduceMotion || typeof panel.animate !== 'function'){ section.classList.toggle('collapsed', collapse); if(trigger) trigger.disabled=false; return; }
+    panel.classList.add('folder-panel-animating');
+    if(collapse){
+      const height = panel.getBoundingClientRect().height;
+      const animation = panel.animate([{height:height+'px',opacity:1},{height:'0px',opacity:0}],{duration:260,easing:'cubic-bezier(.2,.75,.25,1)'});
+      animation.onfinish = ()=>{ section.classList.add('collapsed'); panel.classList.remove('folder-panel-animating'); panel.style.height=''; panel.style.opacity=''; if(trigger) trigger.disabled=false; };
+      animation.oncancel = ()=>{ panel.classList.remove('folder-panel-animating'); panel.style.height=''; panel.style.opacity=''; if(trigger) trigger.disabled=false; };
+    }else{
+      section.classList.remove('collapsed');
+      panel.style.height='0px';
+      panel.style.opacity='0';
+      const height = panel.scrollHeight;
+      const animation = panel.animate([{height:'0px',opacity:0},{height:height+'px',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.75,.25,1)'});
+      animation.onfinish = ()=>{ panel.classList.remove('folder-panel-animating'); panel.style.height=''; panel.style.opacity=''; if(trigger) trigger.disabled=false; };
+      animation.oncancel = ()=>{ panel.classList.remove('folder-panel-animating'); panel.style.height=''; panel.style.opacity=''; if(trigger) trigger.disabled=false; };
+    }
   }
 
   function uidCollection(){ return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,6); }
@@ -6088,10 +6196,11 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
   // ---------- collection create/rename modal (name + EP/album/playlist/etc type) ----------
   let collectionModalState = null;
   function openCollectionModal({ mode, collection, onCreated }){
-    collectionModalState = { mode, collectionId: collection ? collection.id : null, onCreated: onCreated || null };
-    document.getElementById('collection-modal-title').textContent = mode === 'rename' ? 'Rename collection' : 'New collection';
+    collectionModalState = { mode, collectionId: collection ? collection.id : null, onCreated: onCreated || null, cover: collection && collection.cover ? collection.cover : '' };
+    document.getElementById('collection-modal-title').textContent = collection ? 'Edit collection' : 'New collection';
     const nameInput = document.getElementById('collection-name-input');
     nameInput.value = collection ? collection.name : '';
+    updateCollectionCoverPreview(collectionModalState.cover);
     const chosenType = collection ? (collection.type || 'playlist') : 'playlist';
     document.querySelectorAll('.collection-type-chip').forEach(chip=>{
       chip.classList.toggle('active', chip.dataset.type === chosenType);
@@ -6100,8 +6209,65 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     nameInput.focus();
     nameInput.select();
   }
+  function updateCollectionCoverPreview(dataUrl){
+    const preview = document.getElementById('collection-cover-preview');
+    const remove = document.getElementById('collection-cover-remove-btn');
+    if(!preview) return;
+    preview.innerHTML = dataUrl ? '<img src="' + escapeHtml(dataUrl) + '" alt="Collection artwork preview">' : '<span aria-hidden="true">▰</span>';
+    if(remove) remove.disabled = !dataUrl;
+  }
+  function processCollectionCover(file){
+    return new Promise((resolve,reject)=>{
+      if(!file || !file.type.startsWith('image/')) return reject(new Error('Choose an image file.'));
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = ()=>{
+        URL.revokeObjectURL(objectUrl);
+        const maxSide = 480;
+        let scale = Math.min(1,maxSide / Math.max(image.naturalWidth,image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if(!ctx) return reject(new Error('This browser could not process the image.'));
+        for(let round=0;round<5;round++){
+          canvas.width = Math.max(128,Math.round(image.naturalWidth*scale));
+          canvas.height = Math.max(128,Math.round(image.naturalHeight*scale));
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          for(const quality of [0.76,0.66,0.56,0.46]){
+            const result = canvas.toDataURL('image/jpeg',quality);
+            const bytes = Math.ceil((result.length - result.indexOf(',') - 1)*0.75);
+            if(bytes <= 36*1024) return resolve(result);
+          }
+          scale *= 0.78;
+        }
+        resolve(canvas.toDataURL('image/jpeg',0.42));
+      };
+      image.onerror = ()=>{ URL.revokeObjectURL(objectUrl); reject(new Error('The image could not be opened.')); };
+      image.src = objectUrl;
+    });
+  }
+  document.getElementById('collection-cover-choose-btn').addEventListener('click', ()=>document.getElementById('collection-cover-input').click());
+  document.getElementById('collection-cover-remove-btn').addEventListener('click', ()=>{
+    if(!collectionModalState) return;
+    collectionModalState.cover = '';
+    document.getElementById('collection-cover-input').value = '';
+    updateCollectionCoverPreview('');
+  });
+  document.getElementById('collection-cover-input').addEventListener('change', async e=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file || !collectionModalState) return;
+    try{
+      const cover = await processCollectionCover(file);
+      if(!collectionModalState) return;
+      collectionModalState.cover = cover;
+      updateCollectionCoverPreview(cover);
+    }catch(err){ alert(err.message || 'Could not use that image.'); }
+    e.target.value = '';
+  });
   function closeCollectionModal(){
     document.getElementById('collection-modal').classList.remove('open');
+    document.getElementById('collection-cover-input').value = '';
     collectionModalState = null;
   }
   function saveCollectionModal(){
@@ -6110,11 +6276,11 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     if(!name) return;
     const activeChip = document.querySelector('.collection-type-chip.active');
     const type = activeChip ? activeChip.dataset.type : 'playlist';
-    if(collectionModalState.mode === 'rename'){
-      const col = collections.find(c=>c.id===collectionModalState.collectionId);
-      if(col){ col.name = name; col.type = type; saveCollections(); renderMenu(); }
+    if(collectionModalState.mode !== 'create'){
+      const col = collections.find(c=>String(c.id)===String(collectionModalState.collectionId));
+      if(col){ col.name = name; col.type = type; col.cover = collectionModalState.cover || null; col.updated = Date.now(); saveCollections(); renderMenu(); }
     } else {
-      const col = { id: uidCollection(), name, type, order: collections.length, created: Date.now() };
+      const col = { id: uidCollection(), name, type, cover:collectionModalState.cover || null, order: collections.length, created: Date.now(), updated:Date.now() };
       collections.push(col);
       saveCollections();
       if(collectionModalState.onCreated) collectionModalState.onCreated(col);
@@ -6905,9 +7071,9 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
   });
 
   // ---------- transfer to another device (send / receive) ----------
-  async function buildTransferAudio(){
+  async function buildTransferAudio(draftsToInclude){
     const audio = [];
-    for(const draft of drafts){
+    for(const draft of (draftsToInclude || drafts)){
       let record = null;
       if(sessionAudio.draftId === draft.id && sessionAudio.file){
         record = { blob: sessionAudio.file, fileName: sessionAudio.fileName || sessionAudio.file.name || 'audio' };
@@ -6927,6 +7093,35 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
       }
     }
     return audio;
+  }
+
+  async function exportCollectionPackage(collectionId){
+    const collection = collections.find(item=>String(item.id)===String(collectionId));
+    if(!collection) return;
+    flushPendingSave();
+    const collectionDrafts = drafts.filter(d=>String(d.collectionId || '')===String(collection.id));
+    try{
+      const transfer = {
+        kind:'manuscript-transfer',
+        version:3,
+        drafts:collectionDrafts,
+        collections:[collection],
+        collectionsUpdated,
+        audio:await buildTransferAudio(collectionDrafts),
+        exportedAt:Date.now()
+      };
+      const blob = new Blob([JSON.stringify(transfer,null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = String(collection.name || 'collection').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'') || 'collection';
+      a.href = url;
+      a.download = safeName + '-manuscript-' + new Date().toISOString().slice(0,10) + '.json';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(err){
+      console.error('Could not export collection:',err);
+      alert('Could not create this collection download. Please try again.');
+    }
   }
 
   document.getElementById('export-btn').addEventListener('click', async ()=>{
