@@ -1157,7 +1157,10 @@
 
   /* ---------- playlist sectioning (optional EP/album-style grouping) ---------- */
   #note-grid.grouped{ display:block; }
-  .collection-section{ margin-bottom: 40px; }
+  .collection-section{
+    margin-bottom: 40px;
+    transition: translate .2s cubic-bezier(.2,.75,.25,1), opacity .18s ease;
+  }
   .collection-section:last-child{ margin-bottom: 0; }
   .collection-header{
     display:flex;
@@ -1189,10 +1192,33 @@
     color: var(--gold);
     background: rgba(244,238,224,0.06);
   }
-  .collection-section.dragging{ opacity: 0.4; }
-  .note-card.dragging{ opacity: 0.35; }
+  .collection-section.dragging{
+    opacity: 0.5;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.28);
+  }
+  .collection-section.drop-target > .collection-header{
+    border-bottom-color: var(--teal);
+    color: var(--teal);
+  }
+  .collection-section.drop-target > .note-grid{
+    outline: 1px dashed rgba(163,173,158,0.5);
+    outline-offset: 8px;
+    border-radius: 12px;
+  }
+  .note-grid.drop-target{
+    outline: 1px dashed rgba(163,173,158,0.5);
+    outline-offset: 8px;
+    border-radius: 12px;
+  }
+  .note-card.dragging{
+    opacity: 0.48;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.32);
+  }
   .note-card[draggable="true"]{ cursor: grab; }
   .note-card[draggable="true"]:active{ cursor: grabbing; }
+  @media (prefers-reduced-motion: reduce){
+    .collection-section{ transition-duration: .01ms !important; }
+  }
   .collection-name{
     font-family: var(--serif);
     font-weight:700;
@@ -6127,16 +6153,93 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
 
   // ---------- drag-and-drop organizing (an alternative to the ▲▼ arrows and the
   // 📂 chip — those still work, this is purely an added convenience) ----------
-  // Finds which sibling a dragged element should land before, based on cursor Y
-  // vs. each candidate's vertical midpoint. Returns null to mean "drop at the end".
-  function getDragAfterElement(container, y, selector){
+  function hasDragType(dataTransfer, type){
+    return !!dataTransfer && Array.from(dataTransfer.types || []).includes(type);
+  }
+
+  // In a vertical list Y decides the insertion point. In the note-card grid,
+  // choose the nearest card in two dimensions so dragging between columns does
+  // not jump to an unrelated row.
+  function getDragAfterElement(container, x, y, selector){
     const candidates = [...container.children].filter(el => el.matches && el.matches(selector));
-    return candidates.reduce((closest, child)=>{
+    if(!candidates.length) return null;
+
+    const style = window.getComputedStyle(container);
+    const columnCount = style.gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length;
+    if(style.display !== 'grid' || columnCount < 2){
+      return candidates.find(child => y < child.getBoundingClientRect().top + child.getBoundingClientRect().height / 2) || null;
+    }
+
+    let closest = null;
+    let closestIndex = -1;
+    let closestScore = Infinity;
+    candidates.forEach((child, index)=>{
       const box = child.getBoundingClientRect();
-      const offset = y - box.top - box.height / 2;
-      if(offset < 0 && offset > closest.offset) return { offset, element: child };
-      return closest;
-    }, { offset: -Infinity, element: null }).element;
+      const dx = (x - (box.left + box.width / 2)) / Math.max(box.width, 1);
+      const dy = (y - (box.top + box.height / 2)) / Math.max(box.height, 1);
+      const score = dx * dx + dy * dy;
+      if(score < closestScore){
+        closest = child;
+        closestIndex = index;
+        closestScore = score;
+      }
+    });
+
+    const box = closest.getBoundingClientRect();
+    const withinRow = y >= box.top && y <= box.bottom;
+    const pointerIsAfter = withinRow
+      ? x >= box.left + box.width / 2
+      : y >= box.top + box.height / 2;
+    return pointerIsAfter ? (candidates[closestIndex + 1] || null) : closest;
+  }
+
+  function captureDragPositions(root, selector){
+    return new Map([...root.querySelectorAll(selector)].map(el=>[el, el.getBoundingClientRect()]));
+  }
+
+  // FLIP the siblings after each live insertion. The individual `translate`
+  // property keeps the cards' paper tilt and hover transform intact.
+  function animateDragLayout(root, firstRects, selector, draggedElement){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.querySelectorAll(selector).forEach(el=>{
+      if(el === draggedElement || !firstRects.has(el)) return;
+      const first = firstRects.get(el);
+      el.style.transition = 'none';
+      el.style.translate = '0 0';
+      void el.offsetWidth;
+      const last = el.getBoundingClientRect();
+      const dx = Math.round(first.left - last.left);
+      const dy = Math.round(first.top - last.top);
+      if(Math.abs(dx) < 1 && Math.abs(dy) < 1){
+        el.style.removeProperty('transition');
+        el.style.removeProperty('translate');
+        return;
+      }
+      el.style.translate = dx + 'px ' + dy + 'px';
+      void el.offsetWidth;
+      requestAnimationFrame(()=>{
+        if(!el.isConnected) return;
+        el.style.transition = 'translate 190ms cubic-bezier(.2,.75,.25,1)';
+        el.style.translate = '0 0';
+      });
+      window.setTimeout(()=>{
+        if(!el.isConnected) return;
+        el.style.removeProperty('transition');
+        el.style.removeProperty('translate');
+      }, 220);
+    });
+  }
+
+  function setDragDropTarget(grid, sectionGrid){
+    if(grid.classList.contains('drop-target')) grid.classList.remove('drop-target');
+    grid.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));
+    const section = sectionGrid.closest('.collection-section');
+    (section || sectionGrid).classList.add('drop-target');
+  }
+
+  function clearDragDropTargets(grid){
+    if(grid.classList.contains('drop-target')) grid.classList.remove('drop-target');
+    grid.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));
   }
 
   // After a card drop, the DOM inside sectionGrid already reflects the desired
@@ -6180,28 +6283,42 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
         card.addEventListener('dragstart', (e)=>{
           e.dataTransfer.effectAllowed = 'move';
           e.dataTransfer.setData('application/x-manuscript-draft', card.dataset.id);
+          e.dataTransfer.setData('text/plain', 'manuscript-draft:' + card.dataset.id);
           // deferred so the browser's drag-ghost snapshot is taken before the fade
           setTimeout(()=> card.classList.add('dragging'), 0);
         });
         card.addEventListener('dragend', ()=>{
           card.classList.remove('dragging');
+          clearDragDropTargets(grid);
           renderMenu();
         });
       });
       sectionGrid.addEventListener('dragover', (e)=>{
-        if(!e.dataTransfer.types.includes('application/x-manuscript-draft')) return;
+        if(!hasDragType(e.dataTransfer, 'application/x-manuscript-draft')) return;
         e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
         const dragCard = grid.querySelector('.note-card.dragging');
         if(!dragCard) return;
-        const afterEl = getDragAfterElement(sectionGrid, e.clientY, '.note-card[data-id]:not(.dragging)');
+        setDragDropTarget(grid, sectionGrid);
+        const emptyHint = sectionGrid.querySelector('.collection-empty');
+        if(emptyHint) emptyHint.remove();
+        const afterEl = getDragAfterElement(sectionGrid, e.clientX, e.clientY, '.note-card[data-id]:not(.dragging)');
+        const alreadyThere = afterEl
+          ? dragCard.nextElementSibling === afterEl
+          : dragCard.parentElement === sectionGrid && dragCard === sectionGrid.lastElementChild;
+        if(alreadyThere) return;
+        const beforeRects = captureDragPositions(grid, '.note-card[data-id]');
         if(afterEl == null) sectionGrid.appendChild(dragCard);
         else sectionGrid.insertBefore(dragCard, afterEl);
+        animateDragLayout(grid, beforeRects, '.note-card[data-id]', dragCard);
       });
       sectionGrid.addEventListener('drop', (e)=>{
-        if(!e.dataTransfer.types.includes('application/x-manuscript-draft')) return;
+        if(!hasDragType(e.dataTransfer, 'application/x-manuscript-draft')) return;
         e.preventDefault();
-        const id = e.dataTransfer.getData('application/x-manuscript-draft');
+        const payload = e.dataTransfer.getData('application/x-manuscript-draft') || e.dataTransfer.getData('text/plain');
+        const id = payload.replace(/^manuscript-draft:/, '');
         if(!id) return;
+        clearDragDropTargets(grid);
         const sectionEl = sectionGrid.closest('.collection-section');
         const key = sectionEl ? sectionEl.dataset.collection : null;
         const targetCollectionId = (key && key !== 'unsorted') ? key : null;
@@ -6215,12 +6332,14 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
       handle.addEventListener('dragstart', (e)=>{
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('application/x-manuscript-collection', handle.dataset.collectionDrag);
+        e.dataTransfer.setData('text/plain', 'manuscript-collection:' + handle.dataset.collectionDrag);
         const sec = handle.closest('.collection-section');
         setTimeout(()=>{ if(sec) sec.classList.add('dragging'); }, 0);
       });
       handle.addEventListener('dragend', ()=>{
         const sec = handle.closest('.collection-section');
         if(sec) sec.classList.remove('dragging');
+        clearDragDropTargets(grid);
         renderMenu();
       });
     });
@@ -6234,17 +6353,25 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     const grid = document.getElementById('note-grid');
     if(!grid) return;
     grid.addEventListener('dragover', (e)=>{
-      if(!e.dataTransfer.types.includes('application/x-manuscript-collection')) return;
+      if(!hasDragType(e.dataTransfer, 'application/x-manuscript-collection')) return;
       e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
       const dragSection = grid.querySelector('.collection-section.dragging');
       if(!dragSection) return;
-      const afterEl = getDragAfterElement(grid, e.clientY, '.collection-section[data-collection]:not([data-collection="unsorted"]):not(.dragging)');
+      const afterEl = getDragAfterElement(grid, e.clientX, e.clientY, '.collection-section[data-collection]:not([data-collection="unsorted"]):not(.dragging)');
+      const lastSection = [...grid.children].reverse().find(el=>el.matches && el.matches('.collection-section[data-collection]:not([data-collection="unsorted"]):not(.dragging)'));
+      setDragDropTarget(grid, afterEl || lastSection || grid);
+      const alreadyThere = afterEl ? dragSection.nextElementSibling === afterEl : dragSection === grid.lastElementChild;
+      if(alreadyThere) return;
+      const beforeRects = captureDragPositions(grid, '.collection-section[data-collection]');
       if(afterEl == null) grid.appendChild(dragSection);
       else grid.insertBefore(dragSection, afterEl);
+      animateDragLayout(grid, beforeRects, '.collection-section[data-collection]', dragSection);
     });
     grid.addEventListener('drop', (e)=>{
-      if(!e.dataTransfer.types.includes('application/x-manuscript-collection')) return;
+      if(!hasDragType(e.dataTransfer, 'application/x-manuscript-collection')) return;
       e.preventDefault();
+      clearDragDropTargets(grid);
       commitCollectionOrderFromDOM(grid);
     });
   })();
