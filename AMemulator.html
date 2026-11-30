@@ -3307,22 +3307,33 @@
     });
   }
 
-  function keepLyricInView(panel, activeEl, topPct, bottomPct, targetPct){
+  function keepLyricInView(panel, activeEl, targetPct){
     if(!panel || !activeEl) return;
+    if(!panel.dataset.lyricBasePaddingBottom){
+      panel.dataset.lyricBasePaddingBottom = getComputedStyle(panel).paddingBottom || '0px';
+    }
+    const basePaddingBottom = parseFloat(panel.dataset.lyricBasePaddingBottom) || 0;
+    panel.style.paddingBottom = panel.dataset.lyricBasePaddingBottom;
     const panelRect = panel.getBoundingClientRect();
     const lineRect = activeEl.getBoundingClientRect();
     const lineCenter = lineRect.top + (lineRect.height / 2);
     const targetCenter = panelRect.top + (panelRect.height * targetPct);
     const delta = lineCenter - targetCenter;
+    const targetScrollTop = panel.scrollTop + delta;
+    const maxScrollTop = Math.max(0, panel.scrollHeight - panel.clientHeight);
+    const extraScrollRoom = Math.max(0, targetScrollTop - maxScrollTop);
+    if(extraScrollRoom > 0){
+      panel.style.paddingBottom = (basePaddingBottom + extraScrollRoom) + 'px';
+    }
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     panel.scrollTo({
-      top: panel.scrollTop + delta,
+      top: targetScrollTop,
       behavior: prefersReducedMotion ? 'auto' : 'smooth'
     });
   }
 
   function keepActiveLyricInView(activeEl){
-    keepLyricInView(document.getElementById('np-lyrics-panel'), activeEl, 0.26, 0.62, 0.28);
+    keepLyricInView(document.getElementById('np-lyrics-panel'), activeEl, 0.28);
   }
 
   function updateLyricDepthClasses(activeEl, lyricLines){
@@ -3373,11 +3384,11 @@
     if(activeInstrumentalBreak) activeIdx = null;
 
     const containers = [
-      { content: '#np-lyrics-content', panel: document.getElementById('np-lyrics-panel'), bounds: [0.26, 0.62, 0.28] },
-      { content: '#desktop-lyrics-content', panel: document.getElementById('desktop-rail-body'), bounds: [0.24, 0.76, 0.5] }
+      { content: '#np-lyrics-content', panel: document.getElementById('np-lyrics-panel'), focusPosition: 0.28 },
+      { content: '#desktop-lyrics-content', panel: document.getElementById('desktop-rail-body'), focusPosition: 0.12 }
     ];
 
-    containers.forEach(({ content, panel, bounds }) => {
+    containers.forEach(({ content, panel, focusPosition }) => {
       const lyricLines = Array.from(document.querySelectorAll(content + ' .np-lyric-line[data-idx], ' + content + ' .np-instrumental-cue'));
       if(!lyricLines.length) return;
       const activeEl = activeInstrumentalBreak
@@ -3389,7 +3400,7 @@
       if(visualActiveKey !== syncPrevActiveIdx){
         lyricLines.forEach(resetLyricLineState);
         if(activeEl) updateLyricDepthClasses(activeEl, lyricLines);
-        if(activeEl) keepLyricInView(panel, activeEl, bounds[0], bounds[1], bounds[2]);
+        if(activeEl) keepLyricInView(panel, activeEl, focusPosition);
       }
 
       if(activeInstrumentalBreak){
