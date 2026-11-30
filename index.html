@@ -3069,7 +3069,7 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
       safeLS.setItem(STORAGE_KEY, JSON.stringify(drafts));
       const col = cloudDraftsCollection();
       if(!col) return false;
-      await col.doc(String(draftId)).set(sanitizeForCloud(draft), { merge:true });
+      await col.doc(String(draftId)).set(await prepareDraftForCloud(draft), { merge:true });
       if(sessionAudio.draftId === String(draftId) || sessionAudio.draftId === draftId) sessionAudio.cloudPersisted = true;
       renderList();
       clearCloudSyncWarning('audio');
@@ -3418,6 +3418,27 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     catch(e){ return obj; }
   }
 
+  // Firestore documents have a strict size ceiling. Keep cover art as a small
+  // JPEG before writing it into a draft document; older full-size local covers
+  // are compacted only in the cloud payload so the local original stays intact.
+  const MAX_COVER_DATA_URL_CHARS = 50 * 1024;
+  const cloudCoverCompressionCache = new WeakMap();
+  async function prepareDraftForCloud(draft){
+    const payload = { ...draft };
+    if(typeof payload.cover === 'string' && /^data:image\//i.test(payload.cover) && payload.cover.length > MAX_COVER_DATA_URL_CHARS){
+      const cached = cloudCoverCompressionCache.get(draft);
+      if(cached && cached.source === draft.cover){
+        payload.cover = await cached.result;
+      }else{
+        const source = draft.cover;
+        const result = compressImageDataUrl(source);
+        cloudCoverCompressionCache.set(draft,{ source, result });
+        payload.cover = await result;
+      }
+    }
+    return sanitizeForCloud(payload);
+  }
+
   function scheduleCloudPush(){
     if(!account.signedIn || !firestoreDb) return;
     clearTimeout(cloudPushTimer);
@@ -3431,12 +3452,9 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     // undefined field, etc.) can't throw synchronously and cancel every other
     // draft's sync in the same batch -- that was silently eating ALL sync, not
     // just the one broken draft.
-    const results = await Promise.allSettled(drafts.map(d => {
-      try{
-        return col.doc(d.id).set(sanitizeForCloud(d));
-      }catch(err){
-        return Promise.reject(err);
-      }
+    const results = await Promise.allSettled(drafts.map(async d => {
+      const payload = await prepareDraftForCloud(d);
+      return col.doc(d.id).set(payload);
     }));
     let anyFailed = false;
     results.forEach((r, i)=>{
@@ -3631,6 +3649,7 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
       ? 'permission denied -- Firebase Storage rules must allow this signed-in account to access its own audio.'
       : "permission denied -- the Firestore security rules aren't published yet, or don't allow this account.";
     if(code === 'unavailable') return 'the cloud service is unreachable right now -- check your connection.';
+    if(code === 'resource-exhausted') return 'Firebase rejected this save because the project write quota or document-size limit was reached. Cover images are now resized automatically; if this is a quota limit, wait and try again.';
     if(service === 'storage' && (code === 'storage/object-not-found' || code === 'not-found')) return 'the saved audio file was not found in Firebase Storage.';
     if(code === 'not-found') return "the Firestore database hasn't been created for this project yet.";
     return (err && err.message) ? err.message : 'an unknown error occurred.';
@@ -4745,20 +4764,25 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     if(e.target.id === 'cover-remove') return;
     document.getElementById('cover-input').click();
   });
-  document.getElementById('cover-input').addEventListener('change', (e)=>{
-    const file = e.target.files[0];
+  document.getElementById('cover-input').addEventListener('change', async (e)=>{
+    const file = e.target.files && e.target.files[0];
+    const draftId = getActive()?.id;
     if(!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const d = getActive();
+    if(!draftId){ e.target.value = ''; return; }
+    try{
+      const compactCover = await processImageFile(file);
+      const d = drafts.find(item=>String(item.id)===String(draftId));
       if(!d) return;
-      d.cover = reader.result;
+      d.cover = compactCover;
       d.updated = Date.now();
       persist();
       renderMain();
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+    }catch(err){
+      console.error('Could not prepare cover image:',err);
+      alert('That image could not be prepared. Try a smaller image or a different file.');
+    }finally{
+      e.target.value = '';
+    }
   });
   document.getElementById('cover-remove').addEventListener('click', (e)=>{
     e.stopPropagation();
@@ -6216,35 +6240,54 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     preview.innerHTML = dataUrl ? '<img src="' + escapeHtml(dataUrl) + '" alt="Collection artwork preview">' : '<span aria-hidden="true">▰</span>';
     if(remove) remove.disabled = !dataUrl;
   }
-  function processCollectionCover(file){
+  function compactImageElement(image){
+    if(!image.naturalWidth || !image.naturalHeight) throw new Error('The image has no readable dimensions.');
+    const maxSide = 480;
+    let scale = Math.min(1,maxSide / Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if(!ctx) throw new Error('This browser could not process the image.');
+    for(let round=0;round<8;round++){
+      canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      for(const quality of [0.76,0.66,0.56,0.46,0.36]){
+        const result = canvas.toDataURL('image/jpeg',quality);
+        const bytes = Math.ceil((result.length - result.indexOf(',') - 1)*0.75);
+        if(bytes <= 36*1024) return result;
+      }
+      scale *= 0.78;
+    }
+    const smallest = canvas.toDataURL('image/jpeg',0.3);
+    const byteCount = Math.ceil((smallest.length - smallest.indexOf(',') - 1)*0.75);
+    if(byteCount > 36*1024) throw new Error('The image could not be compressed enough for cloud sync.');
+    return smallest;
+  }
+  function processImageFile(file){
     return new Promise((resolve,reject)=>{
       if(!file || !file.type.startsWith('image/')) return reject(new Error('Choose an image file.'));
       const objectUrl = URL.createObjectURL(file);
       const image = new Image();
       image.onload = ()=>{
         URL.revokeObjectURL(objectUrl);
-        const maxSide = 480;
-        let scale = Math.min(1,maxSide / Math.max(image.naturalWidth,image.naturalHeight));
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if(!ctx) return reject(new Error('This browser could not process the image.'));
-        for(let round=0;round<5;round++){
-          canvas.width = Math.max(128,Math.round(image.naturalWidth*scale));
-          canvas.height = Math.max(128,Math.round(image.naturalHeight*scale));
-          ctx.fillStyle = '#111111';
-          ctx.fillRect(0,0,canvas.width,canvas.height);
-          ctx.drawImage(image,0,0,canvas.width,canvas.height);
-          for(const quality of [0.76,0.66,0.56,0.46]){
-            const result = canvas.toDataURL('image/jpeg',quality);
-            const bytes = Math.ceil((result.length - result.indexOf(',') - 1)*0.75);
-            if(bytes <= 36*1024) return resolve(result);
-          }
-          scale *= 0.78;
-        }
-        resolve(canvas.toDataURL('image/jpeg',0.42));
+        try{ resolve(compactImageElement(image)); }
+        catch(err){ reject(err); }
       };
       image.onerror = ()=>{ URL.revokeObjectURL(objectUrl); reject(new Error('The image could not be opened.')); };
       image.src = objectUrl;
+    });
+  }
+  function compressImageDataUrl(dataUrl){
+    return new Promise((resolve,reject)=>{
+      const image = new Image();
+      image.onload = ()=>{
+        try{ resolve(compactImageElement(image)); }
+        catch(err){ reject(err); }
+      };
+      image.onerror = ()=>reject(new Error('A saved cover could not be resized for cloud sync.'));
+      image.src = dataUrl;
     });
   }
   document.getElementById('collection-cover-choose-btn').addEventListener('click', ()=>document.getElementById('collection-cover-input').click());
@@ -6258,7 +6301,7 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     const file = e.target.files && e.target.files[0];
     if(!file || !collectionModalState) return;
     try{
-      const cover = await processCollectionCover(file);
+      const cover = await processImageFile(file);
       if(!collectionModalState) return;
       collectionModalState.cover = cover;
       updateCollectionCoverPreview(cover);
