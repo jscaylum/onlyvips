@@ -2912,6 +2912,9 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
   // than breaking playback — the audio still works for the current session either way.
   const AUDIO_DB_NAME = 'manuscript_audio_db';
   const AUDIO_STORE_NAME = 'audio';
+  // Large recordings on slower connections need more time to finish the
+  // resumable Firebase upload before the SDK gives up.
+  const AUDIO_UPLOAD_RETRY_MS = 30 * 60 * 1000;
   let audioDbPromise = null;
   function openAudioDB(){
     if(audioDbPromise) return audioDbPromise;
@@ -2941,6 +2944,9 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
       return true;
     }catch(e){
       console.warn('Could not save audio locally (continuing session-only):', e);
+      if(e && (e.name === 'QuotaExceededError' || e.code === 22)){
+        showCloudSyncWarning('This browser is out of local storage. The audio is available only until this page closes; export a song package or free browser space.', 'audio');
+      }
       return false;
     }
   }
@@ -3267,7 +3273,12 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
     firebase.initializeApp(firebaseConfig);
     firebaseAuth = firebase.auth();
     try{ firestoreDb = firebase.firestore(); }catch(e){ console.error('Firestore init failed:', e); }
-    try{ firebaseStorage = firebase.storage(); }catch(e){ console.error('Firebase Storage init failed:', e); }
+    try{
+      firebaseStorage = firebase.storage();
+      if(firebaseStorage && typeof firebaseStorage.setMaxUploadRetryTime === 'function'){
+        firebaseStorage.setMaxUploadRetryTime(AUDIO_UPLOAD_RETRY_MS);
+      }
+    }catch(e){ console.error('Firebase Storage init failed:', e); }
     firebaseAuth.onAuthStateChanged(user => {
       const wasSignedIn = account.signedIn;
       const prevUid = account.uid;
@@ -3553,6 +3564,8 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
   // instead of a generic "something went wrong" the person can't act on.
   function describeCloudError(err, service){
     const code = err && err.code;
+    if(service === 'storage' && code === 'storage/retry-limit-exceeded') return 'Firebase stopped retrying after 30 minutes. The local copy is kept; check your connection and try again.';
+    if(service === 'storage' && code === 'storage/quota-exceeded') return 'Firebase Storage quota or billing access is unavailable. The local copy is kept; check the Firebase project plan.';
     if(service === 'storage' && (code === 'storage/unauthorized' || code === 'unauthorized')) return 'permission denied -- Firebase Storage rules must allow this signed-in account to access its own audio.';
     if(code === 'permission-denied') return service === 'storage'
       ? 'permission denied -- Firebase Storage rules must allow this signed-in account to access its own audio.'
@@ -4467,7 +4480,7 @@ Everything saves on this device. Sign in to sync your songs, folders, lyrics, an
 
       slot.innerHTML = '<div class="audio-bar">' +
         '<button class="audio-upload-btn" id="audio-upload-trigger">🎵 Upload song audio</button>' +
-        '<span style="color:var(--ink-faint); font-size:11px;">Optional — sync lyrics to the track. Sign in to back up audio with your drafts and folders.</span>' +
+        '<span style="color:var(--ink-faint); font-size:11px;">Optional — sync lyrics to the track. Audio is saved in this browser first; cloud space depends on your Firebase plan.</span>' +
         '<span style="flex:1"></span>' +
         '<button class="audio-upload-btn" id="song-export-btn" style="border-color:var(--line); color:var(--ink-faint);" title="Export this song as a single file (lyrics + sync + audio if loaded)">⬇ Export song</button>' +
         '<input type="file" id="audio-file-input" accept="audio/*" style="display:none;">' +
